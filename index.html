@@ -743,6 +743,17 @@ function updateBoatMap(lat,lon){
   if(!anchorLat)BMAP.setView([lat,lon],BMAP.getZoom()||16);
 }
 
+/* ════ COMMANDES SIGNÉES (clé de bord, vérifiée par Node-RED) ════ */
+if(location.hash==='#nouvelle-cle')localStorage.removeItem('vf_cmd_key');
+function vfKey(){var k=localStorage.getItem('vf_cmd_key');if(!k){k=(prompt('Clé de commande Marannah (une seule fois sur cet appareil) :')||'').trim();if(k)localStorage.setItem('vf_cmd_key',k);}return k;}
+async function vfSignedPublish(topic,obj){
+var k=vfKey();if(!k||!mqttClient)return false;
+obj.ts=Date.now();var b=JSON.stringify(obj),enc=new TextEncoder();
+var ck=await crypto.subtle.importKey('raw',enc.encode(k),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+var sig=new Uint8Array(await crypto.subtle.sign('HMAC',ck,enc.encode(topic+'\n'+b)));
+var s=Array.from(sig).map(function(x){return x.toString(16).padStart(2,'0');}).join('');
+mqttClient.publish(topic,JSON.stringify({b:b,s:s}));return true;}
+
 /* ════ MOUILLAGE ════ */
 function dropAnchor(){
   if(!LAT)return;
@@ -750,8 +761,8 @@ function dropAnchor(){
   activateAnchorUI(LAT,LON,r);
   // Envoyer commande à Node-RED via MQTT
   if(mqttClient){
-    mqttClient.publish('voilesfilantes/ancre/cmd',
-      JSON.stringify({cmd:'mouiller',lat:LAT,lon:LON,radius:r}));
+    vfSignedPublish('voilesfilantes/ancre/cmd',
+      ({cmd:'mouiller',lat:LAT,lon:LON,radius:r}));
   }
 }
 
@@ -759,8 +770,8 @@ function clearAnchor(){
   deactivateAnchorUI();
   // Envoyer commande lever à Node-RED via MQTT
   if(mqttClient){
-    mqttClient.publish('voilesfilantes/ancre/cmd',
-      JSON.stringify({cmd:'lever'}));
+    vfSignedPublish('voilesfilantes/ancre/cmd',
+      ({cmd:'lever'}));
   }
 }
 
@@ -805,14 +816,14 @@ function deactivateAnchorUI(){
 /* ════ BUZZER — commandes via MQTT → Node-RED ════ */
 function testBuzzer(){
   if(!mqttClient){T('buzzerStatus','⚠ MQTT non connecté');return;}
-  mqttClient.publish('voilesfilantes/ancre/buzzer', JSON.stringify({cmd:'test'}));
+  vfSignedPublish('voilesfilantes/ancre/buzzer', ({cmd:'test'}));
   T('buzzerStatus','Test envoyé…');
   setTimeout(function(){T('buzzerStatus','—');},3000);
 }
 
 function stopBuzzer(){
   if(!mqttClient){T('buzzerStatus','⚠ MQTT non connecté');return;}
-  mqttClient.publish('voilesfilantes/ancre/buzzer', JSON.stringify({cmd:'stop'}));
+  vfSignedPublish('voilesfilantes/ancre/buzzer', ({cmd:'stop'}));
   T('buzzerStatus','Stop envoyé');
   setTimeout(function(){T('buzzerStatus','—');},3000);
 }
@@ -829,15 +840,15 @@ function checkAnchor(lat,lon){
     // Notifier Node-RED si l'alarme n'était pas déjà active
     if(!anchorAlarmActive && mqttClient){
       anchorAlarmActive=true;
-      mqttClient.publish('voilesfilantes/ancre/buzzer',
-        JSON.stringify({cmd:'alarme', dist:Math.round(d), radius:r}));
+      vfSignedPublish('voilesfilantes/ancre/buzzer',
+        ({cmd:'alarme', dist:Math.round(d), radius:r}));
     }
   } else {
     a.style.display='none';
     if(anchorAlarmActive && mqttClient){
       anchorAlarmActive=false;
-      mqttClient.publish('voilesfilantes/ancre/buzzer',
-        JSON.stringify({cmd:'stop'}));
+      vfSignedPublish('voilesfilantes/ancre/buzzer',
+        ({cmd:'stop'}));
     }
   }
 }
