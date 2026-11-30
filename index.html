@@ -1,1356 +1,578 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>⚓ Marannah · Station Météo</title>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <style>
-    :root{
-      --bg:#020a12;--p1:#071828;--p2:#0c2035;--bd:#1a3d5e;--bdhi:#2a5580;
-      --cyan:#00e5ff;--cdim:#00aacc;--orange:#ff8c42;--green:#00ff99;
-      --red:#ff3b60;--yellow:#ffe033;--gold:#ffbe33;--blue:#4db8ff;
-      --text:#c8dff0;--muted:#5a85a8;--white:#f0f8ff;
-    }
-    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-    body{background:var(--bg);color:var(--text);font-family:'Barlow Condensed',sans-serif;min-height:100vh}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#061325">
+<title>Marannah · Station</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{
+  --bg:#061325;--card:#0c2342;--card2:#0f2a4f;--line:#1c3a63;--line2:#28507f;
+  --gold:#d9ab3a;--gold2:#f0c75e;--sand:#f3ead3;--text:#dde7f2;--muted:#7f97b4;
+  --green:#3ddc97;--red:#ff5a6e;--orange:#ff9f43;--yellow:#ffd34d;--blue:#5ab0ff;--r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1200px 500px at 50% -200px,#0f2f57 0%,transparent 70%),var(--bg);color:var(--text);font-family:'Barlow',system-ui,sans-serif;min-height:100vh}
+.num{font-family:'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;font-weight:600}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
 
-    /* HEADER */
-    .hdr{background:linear-gradient(135deg,#040e1a,#071828,#040e1a);border-bottom:2px solid var(--bd);padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;position:sticky;top:0;z-index:200;box-shadow:0 2px 24px rgba(0,0,0,.9)}
-    .brand{font-family:'Orbitron',monospace;font-size:14px;font-weight:900;color:var(--white);letter-spacing:.15em}
-    .brand-sub{font-size:11px;color:var(--muted);letter-spacing:.06em;margin-top:2px}
-    .hgeo-c{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--cyan);text-align:center}
-    .hgeo-s{font-size:11px;text-align:center;margin-top:3px;font-weight:600}
-    .dot{width:9px;height:9px;border-radius:50%;background:var(--yellow);display:inline-block;box-shadow:0 0 8px var(--yellow)}
-    .dot.live{background:var(--green);box-shadow:0 0 10px var(--green);animation:blink 2s infinite}
-    @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.hdr{position:sticky;top:0;z-index:500;background:rgba(6,19,37,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;flex:1;min-width:180px}
+.logo-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#a87b1c);display:grid;place-items:center;font-size:18px;color:#061325}
+.logo b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:19px;letter-spacing:.12em;color:var(--sand)}
+.logo small{display:block;font-size:11px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12px;color:var(--muted);white-space:nowrap;background:rgba(0,0,0,.2)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.dot.ok{background:var(--green);box-shadow:0 0 8px var(--green)}
+.dot.warn{background:var(--yellow)}
+.dot.err{background:var(--red)}
+.ibtn{border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--text);border-radius:10px;height:34px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;font-size:14px;text-decoration:none}
 
-    .main{max-width:1300px;margin:0 auto;padding:18px 18px 50px;display:flex;flex-direction:column;gap:18px}
+.wrap{max-width:1200px;margin:0 auto;padding:14px 14px 40px;display:grid;gap:14px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:14px;position:relative;overflow:hidden}
+.card h2{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 .sub{margin-left:auto;color:var(--muted);letter-spacing:.04em;text-transform:none;font-weight:500;font-size:12px}
+.lb{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
 
-    .sh{font-family:'Orbitron',monospace;font-size:10px;font-weight:700;color:var(--cdim);letter-spacing:.25em;text-transform:uppercase;display:flex;align-items:center;gap:12px;margin-bottom:12px}
-    .sh::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--bd),transparent)}
+/* Alertes */
+#alerts{display:grid;gap:8px}
+.alert{border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;font-weight:600;border:1px solid}
+.alert .ic{font-size:22px}
+.alert.red{background:rgba(255,90,110,.14);border-color:var(--red);color:#ffc2ca;animation:pulse 1.4s infinite}
+.alert.orange{background:rgba(255,159,67,.12);border-color:var(--orange);color:#ffd7b0}
+.alert.ok{background:rgba(61,220,151,.08);border-color:rgba(61,220,151,.4);color:#b8f5da}
+@keyframes pulse{50%{background:rgba(255,90,110,.3)}}
 
-    .panel{background:var(--p1);border:1px solid var(--bd);border-radius:6px;position:relative;overflow:hidden}
-    .panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cdim),transparent);opacity:.5}
-    .panel-gold{background:linear-gradient(135deg,#080f1a,#0d1e10,#080f1a);border:1px solid #2a4020;border-left:3px solid var(--gold);border-radius:6px;position:relative;overflow:hidden}
-    .panel-gold::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.5}
-    .panel-cyan{background:linear-gradient(135deg,#080f1a,#071828,#080f1a);border:1px solid var(--bd);border-left:3px solid var(--cyan);border-radius:6px;position:relative;overflow:hidden}
-    .panel-cyan::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.4}
-    .panel-blue{background:linear-gradient(135deg,#080f1a,#071020,#080f1a);border:1px solid #1a3050;border-left:3px solid var(--blue);border-radius:6px;position:relative;overflow:hidden}
-    .panel-blue::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--blue),transparent);opacity:.4}
+/* Tableau de bord */
+.dash{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:12px}
+.kpi{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:6px}
+.kpi .big{font-size:46px;line-height:1;color:var(--sand)}
+.kpi .big small{font-size:16px;color:var(--muted);font-family:'Barlow',sans-serif;font-weight:500;margin-left:3px}
+.kpi .row{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.kpi .row b{color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:600}
+.bat{display:flex;gap:14px;align-items:center}
+.ring{width:108px;height:108px;flex-shrink:0;position:relative}
+.ring svg{width:108px;height:108px;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .c b{font-size:34px;line-height:1;color:var(--sand)}
+.ring .c small{font-size:11px;color:var(--muted);display:block}
+.flow{font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line2);align-self:flex-start}
+.flow.chg{color:var(--green);border-color:rgba(61,220,151,.5)}
+.flow.dis{color:var(--orange);border-color:rgba(255,159,67,.5)}
 
-    /* FORMS */
-    .form-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-    .form-row label{font-size:12px;color:var(--muted);font-weight:600;min-width:55px}
-    input[type=text],input[type=password]{background:rgba(0,0,0,.5);border:1px solid var(--bd);color:var(--white);padding:8px 13px;font-family:'Share Tech Mono',monospace;font-size:12px;border-radius:4px;outline:none;flex:1;min-width:180px;max-width:420px}
-    input:focus{border-color:var(--gold)}
-    input::placeholder{color:var(--muted)}
-    .btn{padding:8px 20px;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:.08em;cursor:pointer;border-radius:4px;border:none;transition:all .2s}
-    .btn-gold{background:rgba(255,190,51,.15);border:1px solid rgba(255,190,51,.55);color:var(--gold)}
-    .btn-gold:hover{background:rgba(255,190,51,.28)}
-    .btn-cyan{background:rgba(0,229,255,.12);border:1px solid rgba(0,229,255,.45);color:var(--cyan)}
-    .btn-cyan:hover{background:rgba(0,229,255,.24)}
-    .btn-sm{background:transparent;border:1px solid var(--bd);color:var(--muted);font-size:12px;padding:5px 12px;cursor:pointer;border-radius:4px;font-family:'Barlow Condensed',sans-serif}
-    .btn-sm:hover{border-color:var(--bdhi);color:var(--text)}
+/* Position */
+.pos{display:grid;grid-template-columns:320px 1fr;gap:14px}
+#map{height:340px;border-radius:12px;border:1px solid var(--line);background:#0a1a30}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.box{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:12px}
+.btn{border:1px solid var(--line2);background:rgba(0,0,0,.25);color:var(--text);border-radius:10px;padding:10px 14px;font-weight:700}
+.btn.gold{border-color:var(--gold);color:var(--gold)}
+.btn.red{border-color:var(--red);color:var(--red)}
+.btn.sm{padding:7px 11px;font-size:13px;font-weight:600}
+.rad{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}
+.rad input{width:64px;background:rgba(0,0,0,.35);border:1px solid var(--line2);border-radius:8px;color:var(--sand);padding:8px;font:600 15px 'Barlow Condensed',sans-serif;text-align:center}
+.src{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
 
-    /* STATUS */
-    .badge{display:inline-flex;align-items:center;gap:7px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)}
-    .bdot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex-shrink:0}
-    .bdot.live{background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 2s infinite}
-    .bdot.gold{background:var(--gold);box-shadow:0 0 10px var(--gold);animation:blink 2s infinite}
-    .bdot.err{background:var(--red);box-shadow:0 0 6px var(--red)}
-    .bdot.warn{background:var(--yellow);box-shadow:0 0 6px var(--yellow)}
+/* Météo */
+.now{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:12px}
+.mc{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.mc .v{font-size:30px;line-height:1.1;color:var(--sand)}
+.mc .v small{font-size:13px;color:var(--muted);font-family:'Barlow',sans-serif;margin-left:2px}
+.mc .s{font-size:12px;color:var(--muted)}
+.fc{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(66px,1fr);gap:7px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:#28507f transparent}
+.fch{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center}
+.fch.night{background:rgba(0,0,0,.4)}
+.fch .h{font-size:12px;color:var(--muted);font-weight:600}
+.fch .w{font-size:16px;margin:2px 0}
+.fch .k{font-size:24px;line-height:1}
+.fch .g{font-size:11px;color:var(--muted)}
+.fch .ar{display:inline-block;color:var(--blue);font-size:15px}
+.fch .p{font-size:11px;color:var(--blue);min-height:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.baro{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:8px}
+.trend{font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid}
+.t-stable{color:var(--green);border-color:rgba(61,220,151,.4)}
+.t-rise{color:var(--blue);border-color:rgba(90,176,255,.4)}
+.t-fall{color:var(--yellow);border-color:rgba(255,211,77,.4)}
+.t-fast{color:var(--red);border-color:var(--red)}
+#baroCv{width:100%;height:90px;display:block}
+.sea{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.astro{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.astro .mc{text-align:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tab{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.tab.on{border-color:var(--gold);color:var(--gold);background:rgba(217,171,58,.08)}
+.windy{height:460px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.windy iframe{width:100%;height:100%;border:0}
+details.card summary{cursor:pointer;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:700;list-style:none}
+details.card[open] summary{margin-bottom:12px;color:var(--gold)}
+.form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.form input{background:rgba(0,0,0,.35);border:1px solid var(--line2);border-radius:8px;color:var(--sand);padding:8px 10px;font-size:14px;min-width:140px;flex:1;max-width:340px}
+.note{font-size:12px;color:var(--muted);line-height:1.6}
+.note a{color:var(--gold)}
 
-    .err-box{background:rgba(255,59,96,.1);border:1px solid rgba(255,59,96,.45);border-radius:4px;padding:10px 14px;font-family:'Share Tech Mono',monospace;font-size:11px;color:#ff9aaa;line-height:1.7;margin-top:10px}
-    .ok-box{background:rgba(0,255,153,.07);border:1px solid rgba(0,255,153,.35);border-radius:4px;padding:10px 14px;font-family:'Share Tech Mono',monospace;font-size:11px;color:#66ffcc;line-height:1.7;margin-top:10px}
-    .info-box{background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.2);border-radius:4px;padding:10px 14px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text);line-height:1.9;margin-top:10px}
-    .info-box a{color:var(--cdim);text-decoration:underline}
-    .hidden{display:none!important}
+.c-green{color:var(--green)!important}.c-lime{color:#a6e35a!important}.c-yellow{color:var(--yellow)!important}.c-orange{color:var(--orange)!important}.c-red{color:var(--red)!important}
+.leaflet-control-attribution{background:rgba(6,19,37,.85)!important;color:var(--muted)!important;font-size:9px!important}
+.leaflet-control-attribution a{color:var(--muted)!important}
+.leaflet-bar a,.leaflet-control-layers{background:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important}
 
-    .anchor-alert{display:none;background:rgba(255,59,96,.1);border:2px solid rgba(255,59,96,.5);border-radius:6px;padding:14px 18px;font-family:'Orbitron',monospace;font-size:13px;color:#ff9aaa;letter-spacing:.1em;animation:ab 1.5s infinite;text-align:center}
-    @keyframes ab{0%,100%{opacity:1}50%{opacity:.6}}
-
-    /* ══ VRM — AFFICHAGE COMPACT UNE FOIS CONNECTÉ ══ */
-    .vrm-setup{padding:14px}
-    .vrm-connected{padding:12px 14px}
-    .vrm-topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-    .vrm-name{font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.1em}
-    .vrm-controls{display:flex;align-items:center;gap:8px}
-    .vrm-age-txt{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
-
-    .vrm-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-    .vc{background:rgba(0,0,0,.35);border:1px solid rgba(255,190,51,.15);border-radius:5px;padding:14px 10px;text-align:center;transition:all .3s}
-    .vc.live{border-color:rgba(255,190,51,.5);background:rgba(255,190,51,.04)}
-    .vc-ic{font-size:20px;margin-bottom:5px}
-    .vc-lb{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px;font-weight:600}
-    .vc-vl{font-family:'Orbitron',monospace;font-size:28px;font-weight:700;color:var(--gold);line-height:1}
-    .vc-un{font-size:11px;color:var(--muted);margin-top:3px}
-    /* Bat flux : couleur selon signe */
-    .bat-charge{color:var(--green)!important}
-    .bat-discharge{color:var(--orange)!important}
-
-    /* GPS */
-    .gps-row{display:grid;grid-template-columns:1fr 340px;gap:14px;align-items:start;padding:14px}
-    #boatMap{height:230px;border-radius:5px;border:1px solid var(--bd)}
-    .gps-cards{display:flex;flex-direction:column;gap:10px}
-    .gps-card{background:rgba(0,0,0,.3);border:1px solid var(--bd);border-radius:5px;padding:12px 14px}
-    .gps-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:4px}
-    .gps-val{font-family:'Orbitron',monospace;font-size:16px;font-weight:700;color:var(--cyan)}
-    .gps-sub{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text);margin-top:2px}
-    .gps-src-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-family:'Share Tech Mono',monospace;font-size:10px;font-weight:600;margin-top:6px}
-    .src-sk{background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.3);color:var(--cyan)}
-    .src-vrm{background:rgba(255,190,51,.1);border:1px solid rgba(255,190,51,.3);color:var(--gold)}
-    .src-browser{background:rgba(90,133,168,.1);border:1px solid rgba(90,133,168,.3);color:var(--muted)}
-
-    /* SIGNAL K */
-    .sk-grid{display:grid;grid-template-columns:200px 1fr;gap:14px;padding:14px}
-    .cw{position:relative;width:180px;height:180px}
-    .cc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
-    .wv-big{font-family:'Orbitron',monospace;font-size:48px;font-weight:900;color:var(--white);line-height:1}
-    .wv-unit{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.12em;margin-top:3px}
-    .wv-bf{font-family:'Orbitron',monospace;font-size:10px;color:var(--cyan);background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.25);border-radius:3px;padding:3px 8px;margin-top:5px}
-    .sk-stats{display:flex;flex-direction:column;gap:10px;justify-content:center}
-    .sk-card{background:rgba(0,0,0,.3);border:1px solid var(--bd);border-radius:5px;padding:12px 16px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px}
-    .sk-ic{font-size:24px}
-    .sk-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
-    .sk-val{font-family:'Orbitron',monospace;font-size:32px;font-weight:700;color:var(--cyan);line-height:1.1}
-    .sk-un{font-size:11px;color:var(--muted);margin-top:2px}
-
-    /* Max vent — depuis Node-RED */
-    .max-nr{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--cdim);margin-top:4px}
-
-    /* MÉTÉO */
-    .meteo-row{display:grid;grid-template-columns:200px 1fr;gap:14px}
-    .meteo-cmp{padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
-    .cw2{position:relative;width:160px;height:160px}
-    .cc2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
-    .wv2{font-family:'Orbitron',monospace;font-size:38px;font-weight:900;color:var(--white);line-height:1}
-    .wu2{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.12em;margin-top:2px}
-    .bfb2{font-family:'Orbitron',monospace;font-size:9px;color:var(--cyan);background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.22);border-radius:3px;padding:2px 7px;margin-top:4px}
-    .ws2{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-    .wsc2{background:rgba(0,0,0,.3);border:1px solid var(--bd);border-radius:4px;padding:8px 10px;text-align:center}
-    .wsc2-l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
-    .wsc2-v{font-family:'Orbitron',monospace;font-size:20px;font-weight:700;color:var(--cyan);line-height:1.2;margin-top:3px}
-    .wsc2-u{font-size:10px;color:var(--muted)}
-    .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px}
-    .ccard{background:rgba(0,0,0,.3);border:1px solid var(--bd);border-radius:5px;padding:12px}
-    .ccard-ic{font-size:18px;margin-bottom:4px}
-    .ccard-lb{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
-    .ccard-vl{font-family:'Orbitron',monospace;font-size:26px;font-weight:700;color:var(--white);line-height:1;margin-top:3px}
-    .ccard-un{font-size:11px;color:var(--muted)}
-    .ccard-sb{font-size:11px;color:var(--text);margin-top:2px}
-    .pbar{height:3px;background:var(--bd);border-radius:2px;margin-top:6px}
-    .pbar-f{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--green),var(--cyan),var(--orange));transition:width 1s}
-
-    /* STORMGLASS */
-    .marine-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-    .sg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-    .sg-card{background:rgba(0,0,0,.3);border:1px solid rgba(77,184,255,.2);border-radius:5px;padding:14px 12px;text-align:center;position:relative;overflow:hidden}
-    .sg-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(77,184,255,.4),transparent)}
-    .sg-ic{font-size:22px;margin-bottom:6px}
-    .sg-lb{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:5px}
-    .sg-vl{font-family:'Orbitron',monospace;font-size:26px;font-weight:700;color:var(--blue);line-height:1}
-    .sg-un{font-size:11px;color:var(--muted);margin-top:3px}
-    .swell-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
-    .sw-card{background:rgba(0,0,0,.25);border:1px solid rgba(77,184,255,.12);border-radius:5px;padding:12px 10px;text-align:center}
-    .sw-lb{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:4px}
-    .sw-vl{font-family:'Orbitron',monospace;font-size:20px;font-weight:700;color:var(--cdim);line-height:1}
-    .sw-un{font-size:10px;color:var(--muted);margin-top:2px}
-
-    /* TABS */
-    .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-    .tab{background:transparent;border:1px solid var(--bd);color:var(--muted);padding:5px 14px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border-radius:4px;transition:all .2s}
-    .tab.on{background:rgba(0,229,255,.1);border-color:var(--cdim);color:var(--cyan)}
-    .tab.arome.on{background:rgba(0,255,100,.07);border-color:#00aa55;color:#44ff99}
-    .tab.gfs.on{background:rgba(255,220,0,.07);border-color:#aaaa00;color:#ffee44}
-    .tab.mfwam.on{background:rgba(0,140,255,.1);border-color:#0055aa;color:#66aaff}
-    .tab.sat.on{background:rgba(180,100,255,.1);border-color:#7040aa;color:#c090ff}
-
-    /* WINDY */
-    .windy-box{height:500px;border:1px solid var(--bd);border-radius:6px;overflow:hidden;width:100%}
-    .windy-box iframe{width:100%;height:100%;border:none;display:block}
-
-    .bf-0,.bf-1,.bf-2{color:var(--green)!important}
-    .bf-3,.bf-4{color:#99ff55!important}
-    .bf-5,.bf-6{color:var(--yellow)!important}
-    .bf-7,.bf-8{color:var(--orange)!important}
-    .bf-9,.bf-10,.bf-11,.bf-12{color:var(--red)!important}
-
-    @media(max-width:900px){
-      .meteo-row,.sk-grid,.gps-row{grid-template-columns:1fr}
-      .sg-grid,.swell-grid{grid-template-columns:repeat(2,1fr)}
-      .vrm-grid{grid-template-columns:repeat(3,1fr)}
-      .astro-grid{grid-template-columns:repeat(2,1fr)}
-      #boatMap{height:200px}
-      .baro-header{flex-direction:column;gap:6px}
-    }
-    @media(max-width:500px){
-      .cgrid,.vrm-grid,.sg-grid,.swell-grid{grid-template-columns:repeat(2,1fr)}
-      .astro-grid{grid-template-columns:repeat(2,1fr)}
-      #baroChart{height:60px}
-    }
-    .leaflet-control-attribution{background:rgba(4,10,18,.9)!important;color:var(--muted)!important;font-size:9px!important}
-    .leaflet-control-zoom a{background:var(--p1)!important;color:var(--cyan)!important;border-color:var(--bd)!important}
-    .leaflet-tooltip-dark{background:rgba(4,10,18,.92);border:1px solid var(--bd);color:var(--white);font-family:'Share Tech Mono',monospace;font-size:11px;font-weight:600;padding:4px 8px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
-    .leaflet-tooltip-dark::before{border-top-color:var(--bd)}
-    .leaflet-control-layers{background:rgba(4,10,18,.92)!important;border:1px solid var(--bd)!important;color:var(--text)!important;font-family:'Barlow Condensed',sans-serif!important;font-size:13px!important}
-    .leaflet-control-layers label{color:var(--text)!important}
-
-    /* ══ TENDANCE BARO ══ */
-    .baro-panel{background:rgba(0,0,0,.25);border:1px solid var(--bd);border-radius:5px;padding:14px;margin-top:14px}
-    .baro-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px}
-    .baro-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:600}
-    .baro-trend{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;padding:3px 10px;border-radius:3px}
-    .baro-stable{color:var(--green);background:rgba(0,255,153,.08);border:1px solid rgba(0,255,153,.25)}
-    .baro-rise{color:var(--cyan);background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.25)}
-    .baro-fall{color:var(--yellow);background:rgba(255,224,51,.08);border:1px solid rgba(255,224,51,.25)}
-    .baro-fall-fast{color:var(--red);background:rgba(255,59,96,.1);border:1px solid rgba(255,59,96,.35);animation:blink .8s infinite}
-    #baroChart{width:100%;height:80px}
-
-    /* ══ SOLEIL / LUNE ══ */
-    .astro-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
-    .astro-card{background:rgba(0,0,0,.3);border:1px solid var(--bd);border-radius:5px;padding:12px 10px;text-align:center}
-    .astro-ic{font-size:22px;margin-bottom:5px}
-    .astro-lb{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:4px}
-    .astro-vl{font-family:'Orbitron',monospace;font-size:20px;font-weight:700;color:var(--yellow);line-height:1}
-    .astro-sub{font-size:10px;color:var(--muted);margin-top:3px;font-family:'Share Tech Mono',monospace}
-    .moon-phase{font-size:28px;margin-bottom:4px}
-    .golden-hour{background:rgba(255,190,51,.06);border-color:rgba(255,190,51,.25)}
-  </style>
+@media(max-width:1000px){.dash{grid-template-columns:1fr 1fr}.now{grid-template-columns:repeat(3,1fr)}.astro{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.pos,.two{grid-template-columns:1fr}#map{height:280px}}
+@media(max-width:520px){.dash{grid-template-columns:1fr}.now{grid-template-columns:repeat(2,1fr)}.sea{grid-template-columns:repeat(2,1fr)}.astro{grid-template-columns:repeat(2,1fr)}.logo small{display:none}}
+</style>
 </head>
 <body>
 
 <header class="hdr">
-  <div>
-    <div class="brand">⚓ MARANNAH</div>
-    <div class="brand-sub">Station Météo Marine · Voiles Filantes</div>
-  </div>
-  <div>
-    <div class="hgeo-c" id="geoC">Connexion…</div>
-    <div class="hgeo-s" id="geoS" style="color:var(--muted)">—</div>
-  </div>
-  <div style="display:flex;align-items:center;gap:10px">
-    <div class="dot" id="dotMain"></div>
-    <span style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)" id="lupd">—</span>
-  </div>
+  <div class="logo"><div class="logo-mark">⚓</div><div><b>MARANNAH</b><small>Station de surveillance · Voiles Filantes</small></div></div>
+  <span class="pill" title="Données du bord (Raspberry Pi via MQTT)"><span class="dot" id="boatDot"></span><span id="boatTxt">Bord…</span></span>
+  <span class="pill" title="Cerbo GX via VRM"><span class="dot" id="vrmDot"></span><span id="vrmTxt">Énergie…</span></span>
+  <a class="ibtn" href="https://voilesfilantes.github.io/Navigation/">🧭 Navigation</a>
 </header>
 
-<div class="main">
+<main class="wrap">
 
-  <div class="anchor-alert" id="anchorAlert">⚓ ALERTE MOUILLAGE — Le bateau a dérivé !</div>
+  <div id="alerts"></div>
 
-  <!-- ══ VRM ══ -->
-  <div>
-    <div class="sh">⚡ Cerbo GX · Victron VRM</div>
-    <div class="panel-gold">
-
-      <!-- FORM SETUP — masqué une fois connecté -->
-      <div class="vrm-setup" id="vrmSetup">
-        <div class="form-row">
-          <label>ID :</label>
-          <input type="text" id="vrmSite" style="max-width:110px">
-          <label>Token :</label>
-          <input type="password" id="vrmToken" placeholder="Personal Access Token">
-          <button class="btn btn-gold" onclick="connectVRM()">▶ Connecter</button>
-        </div>
-        <div class="info-box" style="margin:0">
-          Token : <a href="https://vrm.victronenergy.com" target="_blank">vrm.victronenergy.com</a>
-          → avatar → <b>Preferences</b> → <b>Personal Access Tokens</b> → <b>Add token</b><br>
-          ID site : <b>821412</b>
-        </div>
-        <div id="vrmMsg" class="hidden" style="margin-top:8px"></div>
-      </div>
-
-      <!-- DONNÉES — visible une fois connecté -->
-      <div class="vrm-connected hidden" id="vrmConnected">
-        <div class="vrm-topbar">
-          <div style="display:flex;align-items:center;gap:10px">
-            <div class="badge"><div class="bdot" id="vdot"></div></div>
-            <div class="vrm-name" id="vStatusTxt">Cerbo GX</div>
-            <span class="vrm-age-txt" id="vAge">—</span>
-          </div>
-          <div class="vrm-controls">
-            <button class="btn-sm" onclick="fetchVRM()" style="padding:4px 10px">↻</button>
-            <button class="btn-sm" onclick="showVrmSetup()" style="padding:4px 10px" title="Reconfigurer">⚙</button>
-            <button class="btn-sm" onclick="clearVRM()" style="padding:4px 10px;color:var(--red);border-color:rgba(255,59,96,.3)" title="Déconnecter">✕</button>
-          </div>
-        </div>
-        <div class="vrm-grid">
-          <div class="vc" id="vc-bat">
-            <div class="vc-ic">🔋</div><div class="vc-lb">Batterie</div>
-            <div class="vc-vl" id="vv-bat">—</div><div class="vc-un">%</div>
-          </div>
-          <div class="vc" id="vc-bv">
-            <div class="vc-ic">⚡</div><div class="vc-lb">Tension</div>
-            <div class="vc-vl" id="vv-bv">—</div><div class="vc-un">V</div>
-          </div>
-          <div class="vc" id="vc-pv">
-            <div class="vc-ic">☀️</div><div class="vc-lb">Solaire</div>
-            <div class="vc-vl" id="vv-pv">—</div><div class="vc-un">W</div>
-          </div>
-          <div class="vc" id="vc-ac">
-            <div class="vc-ic">🔌</div><div class="vc-lb">Conso AC</div>
-            <div class="vc-vl" id="vv-ac">—</div><div class="vc-un">W</div>
-          </div>
-          <!-- Flux batterie — positif = décharge, négatif = charge -->
-          <div class="vc" id="vc-dc">
-            <div class="vc-ic">🔄</div>
-            <div class="vc-lb">Flux batterie</div>
-            <div class="vc-vl" id="vv-dc">—</div>
-            <div class="vc-un" id="vv-dc-dir">W</div>
-          </div>
+  <!-- TABLEAU DE BORD -->
+  <section class="dash">
+    <div class="kpi">
+      <div class="lb">🔋 Batterie service</div>
+      <div class="bat">
+        <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="#1c3a63" stroke-width="12" fill="none"/><circle id="socArc" cx="60" cy="60" r="50" stroke="#3ddc97" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"/></svg><div class="c"><div><b class="num" id="soc">—</b><small>% charge</small></div></div></div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+          <div class="row" style="display:flex;justify-content:space-between;color:var(--muted)">Tension <b class="num" style="color:var(--text);font-size:18px" id="volt">—</b></div>
+          <div class="row" style="display:flex;justify-content:space-between;color:var(--muted)">Puissance <b class="num" style="color:var(--text);font-size:18px" id="batW">—</b></div>
+          <span class="flow" id="flow">—</span>
         </div>
       </div>
     </div>
-  </div>
+    <div class="kpi">
+      <div class="lb">☀️ Énergie</div>
+      <div class="big num" id="pv">—<small>W</small></div>
+      <div class="row">Solaire <b id="pvSb">—</b></div>
+      <div class="row">Conso AC <b id="ac">—</b></div>
+      <div class="row muted" style="font-size:12px" id="vrmAge">—</div>
+    </div>
+    <div class="kpi">
+      <div class="lb">💨 Vent à bord</div>
+      <div class="big num" id="windNow">—<small>nds</small></div>
+      <div class="row">Direction <b id="windDir">—</b></div>
+      <div class="row">Max 24 h <b id="max24" style="color:var(--gold2)">—</b></div>
+      <div class="row muted" style="font-size:12px" id="windSrc">—</div>
+    </div>
+    <div class="kpi">
+      <div class="lb">⚓ Mouillage</div>
+      <div class="big num" id="ancBig" style="font-size:34px">—</div>
+      <div class="row">Distance <b id="ancDist">—</b></div>
+      <div class="row">Profondeur <b id="depth">—</b></div>
+      <div class="row muted" style="font-size:12px" id="ancSince">—</div>
+    </div>
+  </section>
 
-  <!-- ══ GPS ══ -->
-  <div>
-    <div class="sh">📍 Position bateau</div>
-    <div class="panel">
-      <div class="gps-row">
-        <div class="gps-cards">
-          <div class="gps-card">
-            <div class="gps-lbl">Coordonnées</div>
-            <div class="gps-val" id="gpsCoords">—</div>
-            <div id="gpsSrcBadge" class="gps-src-badge src-browser">📱 navigateur</div>
+  <!-- POSITION -->
+  <section class="card">
+    <h2>📍 Position & mouillage <span class="sub"><span class="src" id="posSrc">—</span></span></h2>
+    <div class="pos">
+      <div class="ctrl">
+        <div class="box">
+          <div class="lb">Position</div>
+          <div class="num" style="font-size:24px;color:var(--sand);margin-top:4px" id="pos">—</div>
+          <div class="muted" style="font-size:13px;margin-top:2px" id="posSb">—</div>
+        </div>
+        <div class="box">
+          <div class="lb" style="margin-bottom:8px">Alarme de mouillage</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button class="btn gold" id="bDrop" onclick="dropAnchor()">⚓ Mouiller ici</button>
+            <button class="btn red hidden" id="bLift" onclick="liftAnchor()">✕ Lever</button>
+            <label class="rad">Rayon <input type="number" id="radius" value="50" min="10" max="300" step="5"> m</label>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-            <div class="gps-card"><div class="gps-lbl">Vitesse SOG</div><div class="gps-val" id="gpsSog">—</div><div class="gps-sub">nœuds</div></div>
-            <div class="gps-card"><div class="gps-lbl">Cap COG</div><div class="gps-val" id="gpsCog">—</div><div class="gps-sub">degrés</div></div>
-          </div>
-          <div class="gps-card" style="border-color:rgba(255,190,51,.25)">
-            <div class="gps-lbl">⚓ Alarme mouillage</div>
-            <!-- Ligne 1 : boutons mouillage + rayon -->
-            <div style="display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap">
-              <button class="btn-sm" onclick="dropAnchor()" id="btnAnchor" style="border-color:var(--gold);color:var(--gold)">⚓ Mouiller ici</button>
-              <button class="btn-sm" onclick="clearAnchor()" style="display:none;border-color:var(--red);color:var(--red)" id="btnClearAnchor">✕ Lever l'ancre</button>
-              <span style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)">
-                Rayon : <input type="number" id="anchorRadius" value="50" min="10" max="500" step="10"
-                  style="width:55px;background:rgba(0,0,0,.4);border:1px solid var(--bd);color:var(--white);padding:3px 7px;font-family:'Share Tech Mono',monospace;font-size:11px;border-radius:3px;outline:none"> m
-              </span>
-            </div>
-            <!-- Ligne 2 : distance + statut -->
-            <div style="margin-top:8px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)" id="anchorDist">—</div>
-            <!-- Ligne 3 : boutons buzzer -->
-            <div style="display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--bd);flex-wrap:wrap">
-              <span style="font-size:11px;color:var(--muted);font-family:'Share Tech Mono',monospace">Buzzer :</span>
-              <button class="btn-sm" onclick="testBuzzer()"
-                style="border-color:rgba(0,229,255,.4);color:var(--cyan);padding:5px 12px">
-                🔔 Test buzzer
-              </button>
-              <button class="btn-sm" onclick="stopBuzzer()"
-                style="border-color:rgba(255,59,96,.35);color:var(--red);padding:5px 12px">
-                🔕 Stop buzzer
-              </button>
-              <span style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)" id="buzzerStatus">—</span>
-            </div>
+          <div class="muted" style="font-size:13px;margin-top:8px" id="ancTxt">Pas d'ancre mouillée.</div>
+          <div style="display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);flex-wrap:wrap;align-items:center">
+            <span class="muted" style="font-size:13px">Buzzer</span>
+            <button class="btn sm" onclick="buzzer('test')">🔔 Test</button>
+            <button class="btn sm" onclick="buzzer('stop')">🔕 Stop</button>
+            <span class="muted" style="font-size:12px" id="buzTxt"></span>
           </div>
         </div>
-        <div id="boatMap"></div>
+      </div>
+      <div id="map"></div>
+    </div>
+  </section>
+
+  <!-- MÉTÉO -->
+  <section class="card">
+    <h2>🌤 Météo au mouillage <span class="sub" id="meteoSub">en attente de la position…</span></h2>
+    <div class="now">
+      <div class="mc"><div class="lb">Vent modèle</div><div class="v num" id="mWind">—</div><div class="s" id="mWindS">—</div></div>
+      <div class="mc"><div class="lb">Rafales</div><div class="v num" id="mGust">—</div><div class="s">nœuds</div></div>
+      <div class="mc"><div class="lb">Température</div><div class="v num" id="mTemp">—</div><div class="s" id="mFeel">—</div></div>
+      <div class="mc"><div class="lb">Ciel</div><div class="v" id="mSky" style="font-size:26px">—</div><div class="s" id="mSkyS">—</div></div>
+      <div class="mc"><div class="lb">Pluie</div><div class="v num" id="mRain">—</div><div class="s" id="mRainS">—</div></div>
+      <div class="mc"><div class="lb">Humidité</div><div class="v num" id="mHum">—</div><div class="s" id="mVis">—</div></div>
+    </div>
+    <div class="lb" style="margin-bottom:8px">Prochaines 24 h · vent (rafales) · pluie</div>
+    <div class="fc" id="fc"></div>
+  </section>
+
+  <section class="two">
+    <div class="card">
+      <h2>📉 Baromètre <span class="sub">pression mer · 12 h</span></h2>
+      <div class="baro">
+        <div><span class="num" style="font-size:40px;color:var(--sand)" id="pNow">—</span> <span class="muted">hPa</span><div class="muted" style="font-size:13px" id="pChg">—</div></div>
+        <span class="trend t-stable" id="pTrend">—</span>
+      </div>
+      <canvas id="baroCv" height="90"></canvas>
+    </div>
+    <div class="card">
+      <h2>🌊 État de la mer <span class="sub" id="seaSub">Open-Meteo Marine</span></h2>
+      <div class="sea">
+        <div class="mc"><div class="lb">Vagues</div><div class="v num" id="sWh">—</div><div class="s" id="sWd">—</div></div>
+        <div class="mc"><div class="lb">Période</div><div class="v num" id="sWp">—</div><div class="s">secondes</div></div>
+        <div class="mc"><div class="lb">Eau</div><div class="v num" id="sT">—</div><div class="s">surface</div></div>
+        <div class="mc"><div class="lb">Houle</div><div class="v num" id="sSh">—</div><div class="s" id="sSd">—</div></div>
+        <div class="mc"><div class="lb">Période houle</div><div class="v num" id="sSp">—</div><div class="s">secondes</div></div>
+        <div class="mc"><div class="lb">Max vagues 24 h</div><div class="v num" id="sMax">—</div><div class="s" id="sMaxT">—</div></div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- ══ SIGNAL K ══ -->
-  <div>
-    <div class="sh">💨 Vent &amp; Navigation · Signal K live</div>
-    <div class="panel-cyan">
-      <div style="padding:12px 14px 0">
-        <div class="form-row">
-          <label>Topic :</label>
-          <input type="text" id="mqttTopic" value="voilesfilantes/vent" style="max-width:220px">
-          <label>Hôte :</label>
-          <input type="text" id="mqttHost" value="broker.hivemq.com" style="max-width:200px">
-          <button class="btn btn-cyan" onclick="connectMQTT()">⚡ Connecter</button>
-          <button class="btn-sm" onclick="disconnectMQTT()">✕</button>
-        </div>
-        <div style="margin-bottom:10px">
-          <div class="badge"><div class="bdot" id="mdot"></div><span id="mStatusTxt" style="color:var(--muted)">Non connecté — RPi Signal K doit être allumé</span></div>
-        </div>
-      </div>
-      <div class="sk-grid">
-        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 0 14px 14px">
-          <div style="font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-weight:600;align-self:flex-start">Vent apparent</div>
-          <div class="cw">
-            <canvas id="compassMQTT" width="180" height="180"></canvas>
-            <div class="cc">
-              <div class="wv-big" id="mqttWS">—</div>
-              <div class="wv-unit">NŒUDS</div>
-              <div class="wv-bf" id="mqttBF">— BF</div>
-            </div>
-          </div>
-          <div style="font-size:12px;color:var(--muted);text-align:center">
-            Dir. <span style="font-family:'Orbitron',monospace;font-size:16px;color:var(--cyan)" id="mqttDir">—</span>
-            <span id="mqttDirD" style="color:var(--muted);font-family:'Share Tech Mono',monospace;font-size:11px">—</span>
-          </div>
-        </div>
-        <div class="sk-stats" style="padding:14px 14px 14px 0">
-          <div class="sk-card">
-            <div class="sk-ic">🌬️</div>
-            <div><div class="sk-lbl">Vent réel (TWS)</div><div class="sk-val" id="mqttTWS">—</div><div class="sk-un">nœuds</div></div>
-          </div>
-          <!-- MAX VENT — calculé par Node-RED 24/7 -->
-          <div class="sk-card" style="border-color:rgba(255,190,51,.25);background:rgba(255,190,51,.03)">
-            <div class="sk-ic">📈</div>
-            <div>
-              <div class="sk-lbl" style="color:var(--gold)">Max vent 24h</div>
-              <div class="sk-val" style="color:var(--gold)" id="windMax24">—</div>
-              <div class="sk-un">
-                nœuds · <span id="windMaxTime" style="color:var(--muted);font-family:'Share Tech Mono',monospace;font-size:10px">—</span>
-              </div>
-              <div class="max-nr">⚡ Enregistré par Node-RED en permanence</div>
-            </div>
-          </div>
-          <div class="sk-card">
-            <div class="sk-ic">⚓</div>
-            <div><div class="sk-lbl">Profondeur</div><div class="sk-val" id="mqttDepth">—</div><div class="sk-un">mètres</div></div>
-          </div>
-          <div class="sk-card">
-            <div class="sk-ic">🕐</div>
-            <div><div class="sk-lbl">Dernière MAJ</div><div class="sk-val" style="font-size:17px" id="mqttAge">—</div><div class="sk-un" style="color:var(--cdim)">Signal K live</div></div>
-          </div>
-        </div>
-      </div>
+  <!-- ÉPHÉMÉRIDES -->
+  <section class="card">
+    <h2>🌅 Soleil & lune <span class="sub" id="today">—</span></h2>
+    <div class="astro">
+      <div class="mc"><div class="lb">Lever</div><div class="v num" id="sunR">—</div><div class="s">soleil</div></div>
+      <div class="mc"><div class="lb">Coucher</div><div class="v num" id="sunS">—</div><div class="s" id="golden">—</div></div>
+      <div class="mc"><div class="lb">Durée du jour</div><div class="v num" id="dayL">—</div><div class="s">&nbsp;</div></div>
+      <div class="mc"><div class="lb">Lune</div><div class="v" id="moonI" style="font-size:28px">—</div><div class="s" id="moonN">—</div></div>
+      <div class="mc"><div class="lb">Illumination</div><div class="v num" id="moonP">—</div><div class="s" id="moonA">—</div></div>
     </div>
-  </div>
+  </section>
 
-  <!-- ══ MÉTÉO ══ -->
-  <div>
-    <div class="sh">📡 Météo locale · Open-Meteo</div>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-      <div class="badge"><div class="bdot" id="meteoDot"></div><span id="meteoStatus" style="font-family:'Share Tech Mono',monospace;font-size:11px">En attente du GPS…</span></div>
-      <button class="btn-sm" onclick="loadMeteo()">↻ Recharger</button>
-    </div>
-    <div class="meteo-row">
-      <div class="panel meteo-cmp">
-        <div style="font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-weight:600;margin-bottom:10px">Vent modèle météo</div>
-        <div class="cw2">
-          <canvas id="compassModel" width="160" height="160"></canvas>
-          <div class="cc2"><div class="wv2" id="windSpeed">—</div><div class="wu2">kt</div><div class="bfb2" id="bfBadge">—</div></div>
-        </div>
-        <div class="ws2" style="margin-top:10px">
-          <div class="wsc2"><div class="wsc2-l">Rafales</div><div class="wsc2-v" id="windGust">—</div><div class="wsc2-u">kt</div></div>
-          <div class="wsc2"><div class="wsc2-l">Direction</div><div class="wsc2-v" style="font-size:15px" id="windDir">—</div></div>
-        </div>
-      </div>
-      <div class="panel" style="padding:0">
-        <div class="cgrid">
-          <div class="ccard"><div class="ccard-ic">🌡️</div><div class="ccard-lb">Température</div><div class="ccard-vl" id="temp">—</div><div class="ccard-un">°C</div><div class="ccard-sb" id="feels">—</div></div>
-          <div class="ccard"><div class="ccard-ic">💧</div><div class="ccard-lb">Humidité</div><div class="ccard-vl" id="hum">—</div><div class="ccard-un">%</div></div>
-          <div class="ccard"><div class="ccard-ic">⏲️</div><div class="ccard-lb">Pression</div><div class="ccard-vl" style="font-size:22px" id="pres">—</div><div class="ccard-un">hPa</div><div class="pbar"><div class="pbar-f" id="pbar" style="width:50%"></div></div></div>
-          <div class="ccard"><div class="ccard-ic">☁️</div><div class="ccard-lb">Nuages</div><div class="ccard-vl" id="cloud">—</div><div class="ccard-un">%</div></div>
-          <div class="ccard"><div class="ccard-ic">👁️</div><div class="ccard-lb">Visibilité</div><div class="ccard-vl" style="font-size:22px" id="vis">—</div><div class="ccard-un" id="visU">km</div></div>
-          <div class="ccard"><div class="ccard-ic">☀️</div><div class="ccard-lb">UV</div><div class="ccard-vl" id="uv">—</div></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══ TENDANCE BAROMÉTRIQUE ══ -->
-  <div>
-    <div class="sh">📉 Tendance barométrique · 6 heures</div>
-    <div class="panel" style="padding:16px">
-      <div class="baro-header">
-        <div>
-          <div class="baro-title">Pression atmosphérique</div>
-          <div style="font-family:'Orbitron',monospace;font-size:28px;font-weight:700;color:var(--white);margin-top:4px">
-            <span id="baroNow">—</span> <span style="font-size:13px;color:var(--muted)">hPa</span>
-          </div>
-        </div>
-        <div style="text-align:right">
-          <div class="baro-title" style="margin-bottom:6px">Tendance</div>
-          <div class="baro-trend baro-stable" id="baroTrend">—</div>
-          <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-top:5px" id="baroChange">—</div>
-        </div>
-      </div>
-      <div class="baro-panel">
-        <canvas id="baroChart"></canvas>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px">
-        <div style="text-align:center">
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600">Min 6h</div>
-          <div style="font-family:'Orbitron',monospace;font-size:18px;color:var(--blue);margin-top:3px" id="baroMin">—</div>
-        </div>
-        <div style="text-align:center">
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600">Max 6h</div>
-          <div style="font-family:'Orbitron',monospace;font-size:18px;color:var(--cyan);margin-top:3px" id="baroMax">—</div>
-        </div>
-        <div style="text-align:center">
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600">Variation/h</div>
-          <div style="font-family:'Orbitron',monospace;font-size:18px;color:var(--text);margin-top:3px" id="baroRate">—</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══ SOLEIL & LUNE ══ -->
-  <div>
-    <div class="sh">🌅 Soleil &amp; Lune · Ephémérides</div>
-    <div class="panel" style="padding:16px">
-      <!-- Heure actuelle + date -->
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
-        <div>
-          <div style="font-family:'Orbitron',monospace;font-size:32px;font-weight:900;color:var(--white)" id="clockTime">—</div>
-          <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);margin-top:2px" id="clockDate">—</div>
-        </div>
-        <div style="text-align:right">
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600">Phase lunaire</div>
-          <div class="moon-phase" id="moonPhaseIc">🌑</div>
-          <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)" id="moonPhaseName">—</div>
-        </div>
-      </div>
-
-      <div class="astro-grid">
-        <div class="astro-card golden-hour">
-          <div class="astro-ic">🌅</div>
-          <div class="astro-lb">Lever soleil</div>
-          <div class="astro-vl" id="sunRise">—</div>
-          <div class="astro-sub" id="sunRiseAz">—</div>
-        </div>
-        <div class="astro-card golden-hour">
-          <div class="astro-ic">🌄</div>
-          <div class="astro-lb">Coucher soleil</div>
-          <div class="astro-vl" id="sunSet">—</div>
-          <div class="astro-sub" id="sunSetAz">—</div>
-        </div>
-        <div class="astro-card">
-          <div class="astro-ic">🌙</div>
-          <div class="astro-lb">Lever lune</div>
-          <div class="astro-vl" id="moonRise">—</div>
-          <div class="astro-sub" id="moonIllum">—</div>
-        </div>
-        <div class="astro-card">
-          <div class="astro-ic">🌛</div>
-          <div class="astro-lb">Coucher lune</div>
-          <div class="astro-vl" id="moonSet">—</div>
-          <div class="astro-sub" id="moonAge">—</div>
-        </div>
-      </div>
-
-      <!-- Durée du jour + golden hour -->
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px">
-        <div style="background:rgba(255,190,51,.06);border:1px solid rgba(255,190,51,.2);border-radius:5px;padding:10px;text-align:center">
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600">Durée du jour</div>
-          <div style="font-family:'Orbitron',monospace;font-size:18px;color:var(--gold);margin-top:3px" id="dayLength">—</div>
-        </div>
-        <div style="background:rgba(255,130,0,.06);border:1px solid rgba(255,130,0,.2);border-radius:5px;padding:10px;text-align:center">
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600">Golden hour matin</div>
-          <div style="font-family:'Orbitron',monospace;font-size:14px;color:var(--orange);margin-top:3px" id="goldenMorn">—</div>
-        </div>
-        <div style="background:rgba(255,130,0,.06);border:1px solid rgba(255,130,0,.2);border-radius:5px;padding:10px;text-align:center">
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600">Golden hour soir</div>
-          <div style="font-family:'Orbitron',monospace;font-size:14px;color:var(--orange);margin-top:3px" id="goldenEve">—</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══ STORMGLASS ══ -->
-  <div>
-    <div class="sh">🌊 État de la mer · StormGlass</div>
-    <div class="panel-blue" style="padding:16px">
-      <div class="marine-header">
-        <div class="badge"><div class="bdot" id="sgDot"></div><span id="sgStatus" style="font-family:'Share Tech Mono',monospace;font-size:11px">En attente du GPS…</span></div>
-        <div style="display:flex;align-items:center;gap:10px">
-          <button class="btn-sm" onclick="loadStormGlass(true)">↻</button>
-          <span style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)">MAJ : <span id="sgUpdate">—</span></span>
-        </div>
-      </div>
-      <div class="sg-grid">
-        <div class="sg-card"><div class="sg-ic">🌊</div><div class="sg-lb">Hauteur vagues</div><div class="sg-vl" id="sg-wh">—</div><div class="sg-un">m · Hm0</div></div>
-        <div class="sg-card"><div class="sg-ic">⏱️</div><div class="sg-lb">Période</div><div class="sg-vl" id="sg-wp">—</div><div class="sg-un">secondes</div></div>
-        <div class="sg-card"><div class="sg-ic">🧭</div><div class="sg-lb">Direction vagues</div><div class="sg-vl" style="font-size:18px" id="sg-wd">—</div><div class="sg-un" id="sg-wddeg">—</div></div>
-        <div class="sg-card"><div class="sg-ic">🌡️</div><div class="sg-lb">Température mer</div><div class="sg-vl" id="sg-wt">—</div><div class="sg-un">°C</div></div>
-      </div>
-      <div style="font-size:10px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;font-weight:600;margin:14px 0 8px">〰️ Houle</div>
-      <div class="swell-grid">
-        <div class="sw-card"><div class="sw-lb">Hauteur houle</div><div class="sw-vl" id="sg-sh">—</div><div class="sw-un">m</div></div>
-        <div class="sw-card"><div class="sw-lb">Période houle</div><div class="sw-vl" id="sg-sp">—</div><div class="sw-un">s</div></div>
-        <div class="sw-card"><div class="sw-lb">Direction houle</div><div class="sw-vl" style="font-size:16px" id="sg-sd">—</div><div class="sw-un" id="sg-sddeg">—</div></div>
-        <div class="sw-card"><div class="sw-lb">Vent en mer</div><div class="sw-vl" id="sg-ws">—</div><div class="sw-un">kt · <span id="sg-wsdir">—</span></div></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══ WINDY ══ -->
-  <div>
-    <div class="sh">🌀 Prévisions Windy</div>
+  <!-- WINDY -->
+  <section class="card">
+    <h2>🌀 Carte Windy</h2>
     <div class="tabs">
-      <button class="tab on"    id="wm-ecmwf" onclick="setWindy('wind','ecmwf','wm-ecmwf')">🌬 Vent ECMWF</button>
-      <button class="tab arome" id="wm-arome" onclick="setWindy('wind','arome','wm-arome')">🇫🇷 AROME</button>
-      <button class="tab gfs"   id="wm-gfs"   onclick="setWindy('wind','gfs','wm-gfs')">GFS · NOAA</button>
-      <button class="tab mfwam" id="wm-waves" onclick="setWindy('waves','ecmwf','wm-waves')">🌊 Vagues</button>
-      <button class="tab sat"   id="wm-rain"  onclick="setWindy('rain','ecmwf','wm-rain')">🌧 Précipitations</button>
+      <button class="tab on" data-o="wind" data-p="ecmwf">Vent ECMWF</button>
+      <button class="tab" data-o="wind" data-p="arome">AROME</button>
+      <button class="tab" data-o="gust" data-p="ecmwf">Rafales</button>
+      <button class="tab" data-o="waves" data-p="ecmwf">Vagues</button>
+      <button class="tab" data-o="rain" data-p="ecmwf">Pluie</button>
     </div>
-    <div class="windy-box" id="windyBox">
-      <div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-family:'Share Tech Mono',monospace;font-size:12px">Chargement après GPS…</div>
-    </div>
-  </div>
+    <div class="windy" id="windy"><div class="muted" style="padding:20px">Chargement après la position…</div></div>
+  </section>
 
-</div><!-- /main -->
+  <!-- RÉGLAGES -->
+  <details class="card">
+    <summary>⚙ Réglages</summary>
+    <div class="lb" style="margin-bottom:6px">Victron VRM</div>
+    <div class="form">
+      <input id="vrmSite" placeholder="ID site (821412)">
+      <input id="vrmToken" type="password" placeholder="Personal Access Token">
+      <button class="btn sm gold" onclick="saveVrm()">Enregistrer</button>
+      <button class="btn sm" onclick="clearVrm()">Effacer</button>
+    </div>
+    <p class="note">Token : <a href="https://vrm.victronenergy.com" target="_blank" rel="noopener">vrm.victronenergy.com</a> → Preferences → Personal Access Tokens. Il reste uniquement sur cet appareil.</p>
+    <div class="lb" style="margin:14px 0 6px">Seuils d'alerte</div>
+    <div class="form">
+      <label class="rad">Batterie basse <input type="number" id="thSoc" min="10" max="90" step="5"> %</label>
+      <label class="rad">Vent fort <input type="number" id="thWind" min="10" max="60" step="1"> nds</label>
+      <button class="btn sm gold" onclick="saveTh()">OK</button>
+    </div>
+    <p class="note"><a href="#" onclick="localStorage.removeItem('vf_cmd_key');alert('Clé effacée');return false">Changer la clé de commande</a></p>
+  </details>
+
+</main>
 
 <script>
-/* ════ CONFIG ════ */
-var CFG = {
-  VRM_SITE:   '821412',
-  VRM_TOKEN:  '',       // ← TOKEN VRM ICI
-  MQTT_TOPIC: 'voilesfilantes/vent',
-  MQTT_HOST:  'broker.hivemq.com',
-  VRM_PROXY:  'https://stationvrm.marannahsail.workers.dev/v2',
-  SG_KEY:     '590c3f3a-510a-11f1-8721-0242ac120004-590c3f9e-510a-11f1-8721-0242ac120004',
-  SG_CACHE_H: 3,
+/* ═════ CONFIG ═════ */
+var CFG={
+  HOST:'broker.hivemq.com',
+  VRM_SITE:'821412',
+  VRM_PROXY:'https://stationvrm.marannahsail.workers.dev/v2',
+  DEFAULT:[41.3873,9.1599],          // Bonifacio si aucune position
+  BOAT_STALE_MIN:10
 };
+var TH={soc:+(localStorage.getItem('vf_th_soc')||35),wind:+(localStorage.getItem('vf_th_wind')||25)};
 
-/* ════ STATE ════ */
-var LAT=null,LON=null,gpsSource='none';
-var MAP=null,BMAP=null,bMarker=null,anchorCircle=null;
-var mqttClient=null,mqttLoaded=false,mqttWS=null,mqttAWD=null;
-var vrmTimer=null,meteoTimer=null;
-var anchorLat=null,anchorLon=null;
+/* ═════ ÉTAT ═════ */
+var mqttClient=null,LAT=null,LON=null,posSrc=null,lastBoat=0,map=null,boatMk=null,ancCircle=null,ancMk=null;
+var anchor=null,ancAlarmSent=false,wx={},vrm={},windBoat=null,fcGust=null,baroFall=null,collActive=null,firstPos=true;
 
-/* ════ INIT ════ */
-window.onload = function(){
-  var site  = localStorage.getItem('vrm_site')  || CFG.VRM_SITE;
-  var token = localStorage.getItem('vrm_token') || CFG.VRM_TOKEN;
-  var topic = localStorage.getItem('mqtt_topic')|| CFG.MQTT_TOPIC;
-  var host  = localStorage.getItem('mqtt_host') || CFG.MQTT_HOST;
-
-  document.getElementById('vrmSite').value  = site;
-  document.getElementById('vrmToken').value = token;
-  document.getElementById('mqttTopic').value= topic;
-  document.getElementById('mqttHost').value = host;
-
-  if(token&&token.length>5){
-    localStorage.setItem('vrm_token',token);
-    localStorage.setItem('vrm_site',site);
+/* ═════ MQTT ═════ */
+function loadScript(src,cb){var s=document.createElement('script');s.src=src;s.onload=cb;document.head.appendChild(s);}
+function connect(){
+  pill('boat','warn','Connexion…');
+  mqttClient=mqtt.connect('wss://'+CFG.HOST+':8884/mqtt',{clientId:'stn_'+Math.random().toString(16).slice(2,8),clean:true,connectTimeout:12000,reconnectPeriod:6000,keepalive:60});
+  mqttClient.on('connect',function(){['voilesfilantes/vent','voilesfilantes/vent/#','voilesfilantes/gps','voilesfilantes/ancre/status','voilesfilantes/collision'].forEach(function(t){mqttClient.subscribe(t);});pill('boat','warn','En attente du bord');});
+  mqttClient.on('close',function(){pill('boat','err','Internet coupé');});
+  mqttClient.on('message',onMsg);
+}
+function onMsg(t,buf){
+  var d;try{d=JSON.parse(buf.toString());}catch(e){return;}
+  if(t==='voilesfilantes/ancre/status'){onAnchor(d);return;}
+  if(t==='voilesfilantes/collision'){collActive=d.active&&(!d.ts||Date.now()-d.ts<90000)?d:null;alerts();return;}
+  if(d.max!==undefined){$('max24').textContent=(+d.max).toFixed(1)+' nds'+(d.time?' · '+d.time:'');return;}
+  lastBoat=Date.now();pill('boat','ok','Bord en ligne');
+  if(d.lat!=null&&d.lon!=null)setPos(+d.lat,+d.lon,'bord');
+  if(d.dep!=null)$('depth').textContent=(+d.dep).toFixed(1)+' m';
+  if(d.tws!=null||d.aws!=null){
+    var w=d.tws!=null?+d.tws:+d.aws;windBoat=w;
+    $('windNow').innerHTML=w.toFixed(1)+'<small>nds</small>';$('windNow').className='big num '+wcol(w);
+    $('windSrc').textContent=(d.tws!=null?'vent réel':'vent apparent')+' · anémomètre du bord';
   }
+  if(d.twd!=null)$('windDir').textContent=card(d.twd)+' · '+Math.round(d.twd)+'°';
+  alerts();
+}
+setInterval(function(){
+  if(!lastBoat)return;var m=(Date.now()-lastBoat)/60000;
+  if(m<1.5)pill('boat','ok','Bord en ligne');else pill('boat',m<CFG.BOAT_STALE_MIN?'warn':'err','Bord muet · '+Math.round(m)+' min');
+  alerts();
+},15000);
 
-  connectMQTT();
+/* ═════ POSITION / CARTE ═════ */
+function setPos(lat,lon,src){
+  if(src!=='bord'&&posSrc==='bord'&&Date.now()-lastBoat<CFG.BOAT_STALE_MIN*60000)return;
+  var prev=posSrc;LAT=lat;LON=lon;posSrc=src;
+  if(!firstPos&&src==='bord'&&prev!=='bord'){loadMeteo();loadMarine();loadWindy('wind','ecmwf');}
+  $('pos').innerHTML=fmtLat(lat)+'<br>'+fmtLon(lon);
+  $('posSrc').textContent=src==='bord'?'GPS du bord · temps réel':src==='vrm'?'GPS Cerbo · VRM':'Position par défaut';
+  $('posSb').textContent='MAJ '+hhmm(new Date());
+  if(!map)initMap();
+  if(boatMk)boatMk.setLatLng([lat,lon]);
+  else boatMk=L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<div style="width:18px;height:18px;border-radius:50%;background:#f0c75e;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.5),0 0 14px #f0c75e"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(map).bindTooltip('Marannah');
+  if(firstPos){map.setView([lat,lon],16);firstPos=false;loadMeteo();loadMarine();loadWindy('wind','ecmwf');astro();}
+  updAnchor();
+}
+function initMap(){
+  map=L.map('map',{zoomControl:true,scrollWheelZoom:false}).setView([LAT,LON],16);
+  var sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'}).addTo(map);
+  var sea=L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenSeaMap'});
+  var dark=L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© CARTO'});
+  L.control.layers({'Satellite':sat,'Sombre':dark},{'Balisage':sea},{position:'topright'}).addTo(map);
+}
 
-  setTimeout(function(){
-    if(gpsSource==='none'){
-      var t=localStorage.getItem('vrm_token')||CFG.VRM_TOKEN;
-      var s=localStorage.getItem('vrm_site')||CFG.VRM_SITE;
-      if(t&&t.length>5) getGPSFromVRM(t,s);
-      else tryBrowserGPS();
+/* ═════ MOUILLAGE ═════ */
+function onAnchor(d){
+  if(d.active&&d.lat!=null){
+    var nw=!anchor;anchor={lat:+d.lat,lon:+d.lon,r:+d.radius||50,since:anchor&&anchor.lat==+d.lat?anchor.since:Date.now()};
+    $('radius').value=anchor.r;$('bDrop').classList.add('hidden');$('bLift').classList.remove('hidden');
+    if(map){
+      if(ancCircle)map.removeLayer(ancCircle);if(ancMk)map.removeLayer(ancMk);
+      ancCircle=L.circle([anchor.lat,anchor.lon],{radius:anchor.r,color:'#d9ab3a',weight:2,dashArray:'8 6',fillColor:'#d9ab3a',fillOpacity:.1}).addTo(map);
+      ancMk=L.marker([anchor.lat,anchor.lon],{icon:L.divIcon({className:'',html:'<div style="font-size:20px;filter:drop-shadow(0 0 3px #000)">⚓</div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map);
+      if(nw)map.fitBounds(ancCircle.getBounds(),{padding:[30,30]});
     }
-  },4000);
-};
+  }else if(d.active===false){
+    anchor=null;ancAlarmSent=false;$('bDrop').classList.remove('hidden');$('bLift').classList.add('hidden');
+    if(ancCircle&&map){map.removeLayer(ancCircle);ancCircle=null;}if(ancMk&&map){map.removeLayer(ancMk);ancMk=null;}
+  }
+  updAnchor();
+}
+function updAnchor(){
+  if(!anchor){$('ancBig').textContent='Levée';$('ancBig').className='big num muted';$('ancDist').textContent='—';$('ancSince').textContent='Aucune alarme armée';$('ancTxt').textContent='Pas d\'ancre mouillée.';alerts();return;}
+  $('ancBig').textContent='Armée · '+anchor.r+' m';$('ancBig').className='big num c-green';
+  $('ancSince').textContent='Depuis '+hhmm(new Date(anchor.since));
+  if(LAT!=null){
+    var d=Math.round(hav(anchor.lat,anchor.lon,LAT,LON));
+    $('ancDist').innerHTML='<span class="'+(d>anchor.r?'c-red':d>anchor.r*.8?'c-orange':'c-green')+'">'+d+' m</span> / '+anchor.r+' m';
+    $('ancTxt').innerHTML='Bateau à <b>'+d+' m</b> de l\'ancre (rayon '+anchor.r+' m).';
+    if(d>anchor.r&&posSrc==='bord'&&!ancAlarmSent){ancAlarmSent=true;signedPublish('voilesfilantes/ancre/buzzer',{cmd:'alarme',dist:d,radius:anchor.r});}
+    if(d<=anchor.r&&ancAlarmSent){ancAlarmSent=false;}
+  }
+  alerts();
+}
+function dropAnchor(){
+  if(LAT==null||posSrc!=='bord'){if(!confirm('Position du bord non reçue : mouiller quand même sur la dernière position connue ?'))return;}
+  var r=Math.max(10,parseInt($('radius').value)||50);
+  if(!confirm('Armer l\'alarme de mouillage ici, rayon '+r+' m ?'))return;
+  signedPublish('voilesfilantes/ancre/cmd',{cmd:'mouiller',lat:LAT,lon:LON,radius:r}).then(function(ok){$('ancTxt').textContent=ok?'Ordre envoyé au bord…':'Non envoyé (clé ou réseau)';});
+}
+function liftAnchor(){
+  if(!confirm('Lever l\'ancre et désarmer l\'alarme ?'))return;
+  signedPublish('voilesfilantes/ancre/cmd',{cmd:'lever'}).then(function(ok){$('ancTxt').textContent=ok?'Ordre envoyé au bord…':'Non envoyé (clé ou réseau)';});
+}
+function buzzer(c){signedPublish('voilesfilantes/ancre/buzzer',{cmd:c}).then(function(ok){$('buzTxt').textContent=ok?(c==='test'?'test envoyé':'stop envoyé'):'non envoyé';setTimeout(function(){$('buzTxt').textContent='';},3000);});}
 
-/* ════ GPS ════ */
-function updateGPS(lat,lon,sog,cog,src){
-  var first=(LAT===null);
-  LAT=+parseFloat(lat).toFixed(5); LON=+parseFloat(lon).toFixed(5); gpsSource=src;
-  var coord=LAT+'°N  '+LON+'°E';
-  T('geoC',coord); T('gpsCoords',coord);
-  var elS=document.getElementById('geoS'),badge=document.getElementById('gpsSrcBadge');
-  if(src==='sk'){elS.textContent='⚡ GPS Signal K · RPi';elS.style.color='#00e5ff';badge.textContent='⚡ Signal K · temps réel';badge.className='gps-src-badge src-sk';}
-  else if(src==='vrm'){elS.textContent='⚓ GPS Cerbo GX · VRM';elS.style.color='#ffbe33';badge.textContent='⚓ VRM · ~15min';badge.className='gps-src-badge src-vrm';}
-  else{elS.textContent='📱 GPS navigateur';elS.style.color='#5a85a8';badge.textContent='📱 Navigateur';badge.className='gps-src-badge src-browser';}
-  if(sog!=null)T('gpsSog',parseFloat(sog).toFixed(1));
-  if(cog!=null)T('gpsCog',Math.round(cog));
-  updateBoatMap(LAT,LON);
-  checkAnchor(LAT,LON);
-  if(first)afterFirstGPS();
+/* ═════ VRM ═════ */
+function vrmCreds(){return{site:localStorage.getItem('vrm_site')||CFG.VRM_SITE,token:localStorage.getItem('vrm_token')||''};}
+function saveVrm(){var t=$('vrmToken').value.trim(),s=$('vrmSite').value.trim()||CFG.VRM_SITE;if(!t)return alert('Coller le token VRM');localStorage.setItem('vrm_token',t);localStorage.setItem('vrm_site',s);fetchVrm();}
+function clearVrm(){localStorage.removeItem('vrm_token');$('vrmToken').value='';pill('vrm','','Énergie : non configurée');}
+function fetchVrm(){
+  var c=vrmCreds();if(c.token.length<5){pill('vrm','','Énergie : token à saisir');return;}
+  fetch(CFG.VRM_PROXY+'/installations/'+c.site+'/diagnostics?count=500',{headers:{'x-authorization':'Token '+c.token}})
+  .then(function(r){if(r.status===401)throw new Error('token refusé');if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+  .then(function(j){
+    var recs=j.records||[];
+    function f(){for(var a=0;a<arguments.length;a++){var k=arguments[a].toLowerCase();for(var i=0;i<recs.length;i++)if((recs[i].description||'').toLowerCase()===k&&recs[i].rawValue!=null)return recs[i];for(i=0;i<recs.length;i++)if((recs[i].description||'').toLowerCase().indexOf(k)>=0&&recs[i].rawValue!=null)return recs[i];}return null;}
+    function v(r){return r?parseFloat(r.rawValue):null;}
+    vrm.soc=v(f('Battery SOC','State of charge'));vrm.v=v(f('Voltage'));vrm.pv=v(f('PV - DC-coupled','PV power'));vrm.ac=v(f('Output power 1'));vrm.bp=v(f('Battery Power'));
+    var ts=0;recs.forEach(function(r){if(r.timestamp>ts)ts=r.timestamp;});vrm.ts=ts?ts*1000:Date.now();
+    renderVrm();
+    if(posSrc!=='bord'){var la=v(f('Latitude')),lo=v(f('Longitude'));if(la&&lo)setPos(la,lo,'vrm');}
+  }).catch(function(e){pill('vrm','err','Énergie : '+e.message);});
+}
+function renderVrm(){
+  var age=(Date.now()-vrm.ts)/60000;
+  pill('vrm',age<30?'ok':'warn','Énergie · '+(age<2?'à l\'instant':'il y a '+Math.round(age)+' min'));
+  $('vrmAge').textContent='Cerbo GX · données de '+hhmm(new Date(vrm.ts));
+  if(vrm.soc!=null){var s=Math.round(vrm.soc);$('soc').textContent=s;var col=s>60?'#3ddc97':s>TH.soc?'#ffd34d':'#ff5a6e';$('socArc').style.stroke=col;$('socArc').style.strokeDashoffset=314*(1-s/100);}
+  if(vrm.v!=null)$('volt').textContent=vrm.v.toFixed(2)+' V';
+  if(vrm.bp!=null){var w=Math.round(vrm.bp),fl=$('flow');$('batW').textContent=Math.abs(w)+' W';
+    if(w<-10){fl.textContent='↓ en charge';fl.className='flow chg';}else if(w>10){fl.textContent='↑ décharge';fl.className='flow dis';}else{fl.textContent='= équilibre';fl.className='flow';}
+    if(vrm.soc!=null&&w<-10&&vrm.soc<99){}}
+  if(vrm.pv!=null){$('pv').innerHTML=Math.round(vrm.pv)+'<small>W</small>';$('pvSb').textContent=vrm.pv>5?'produit':'nuit / ombre';}
+  if(vrm.ac!=null)$('ac').textContent=Math.round(vrm.ac)+' W';
+  alerts();
 }
 
-function afterFirstGPS(){
-  loadMeteo(); loadStormGlass(false); loadWindy(); initAstro();
-  var t=localStorage.getItem('vrm_token')||CFG.VRM_TOKEN;
-  if(t&&t.length>5){fetchVRM();if(vrmTimer)clearInterval(vrmTimer);vrmTimer=setInterval(fetchVRM,60000);}
-  document.getElementById('dotMain').className='dot live';
-  T('lupd','MAJ '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));
-  if(meteoTimer)clearInterval(meteoTimer);
-  meteoTimer=setInterval(loadMeteo,600000);
+/* ═════ MÉTÉO ═════ */
+function loadMeteo(){
+  if(LAT==null)return;
+  fetch('https://api.open-meteo.com/v1/forecast?latitude='+LAT.toFixed(3)+'&longitude='+LON.toFixed(3)
+   +'&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,cloud_cover,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,is_day'
+   +'&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,precipitation,precipitation_probability,is_day,pressure_msl'
+   +'&daily=sunrise,sunset&wind_speed_unit=kn&timezone=auto&past_hours=12&forecast_hours=25&forecast_days=2')
+  .then(function(r){return r.json();}).then(function(j){
+    var c=j.current;
+    $('mWind').innerHTML=Math.round(c.wind_speed_10m)+'<small>nds</small>';$('mWind').className='v num '+wcol(c.wind_speed_10m);
+    $('mWindS').textContent=card(c.wind_direction_10m)+' · '+Math.round(c.wind_direction_10m)+'° · '+beaufort(c.wind_speed_10m)+' Bf';
+    $('mGust').innerHTML=Math.round(c.wind_gusts_10m)+'<small>nds</small>';$('mGust').className='v num '+wcol(c.wind_gusts_10m);
+    $('mTemp').innerHTML=Math.round(c.temperature_2m)+'<small>°C</small>';$('mFeel').textContent='ressenti '+Math.round(c.apparent_temperature)+'°';
+    $('mSky').textContent=wxIc(c.weather_code,c.is_day);$('mSkyS').textContent=wxTxt(c.weather_code)+' · '+Math.round(c.cloud_cover)+' % nuages';
+    $('mHum').innerHTML=Math.round(c.relative_humidity_2m)+'<small>%</small>';$('mVis').textContent='visibilité '+(c.visibility>=1000?(c.visibility/1000).toFixed(0)+' km':Math.round(c.visibility)+' m');
+    // horaire
+    var h=j.hourly,now=Date.now(),html='',rain24=0,gMax=0,gMaxT='',pts=[];
+    for(var i=0;i<h.time.length;i++){
+      var t=new Date(h.time[i]).getTime();
+      if(h.pressure_msl[i]!=null&&t<=now+3600000)pts.push({t:t,p:h.pressure_msl[i]});
+      if(t<now-3600000)continue;
+      var ws=Math.round(h.wind_speed_10m[i]),wg=Math.round(h.wind_gusts_10m[i]),wd=h.wind_direction_10m[i],pr=h.precipitation[i]||0;
+      if(t<now+12*3600000&&wg>gMax){gMax=wg;gMaxT=h.time[i].slice(11,13)+' h';}
+      rain24+=pr;
+      html+='<div class="fch'+(h.is_day[i]?'':' night')+'"><div class="h">'+h.time[i].slice(11,13)+' h</div><div class="w">'+wxIc(h.weather_code[i],h.is_day[i])+'</div><div class="k num '+wcol(ws)+'">'+ws+'</div><div class="g">raf. <b class="'+wcol(wg)+'">'+wg+'</b></div><div><span class="ar" style="transform:rotate('+(wd+180)+'deg)">↑</span> <span class="g">'+card(wd)+'</span></div><div class="p">'+(pr>=0.1?pr.toFixed(1)+' mm':(h.precipitation_probability[i]>=30?h.precipitation_probability[i]+' %':''))+'</div></div>';
+    }
+    $('fc').innerHTML=html;
+    $('mRain').innerHTML=(c.precipitation||0).toFixed(1)+'<small>mm</small>';$('mRainS').textContent=rain24.toFixed(1)+' mm sur 24 h';
+    fcGust=gMax>0?{g:gMax,t:gMaxT}:null;
+    baro(pts);
+    if(j.daily){$('sunR').textContent=j.daily.sunrise[0].slice(11,16);$('sunS').textContent=j.daily.sunset[0].slice(11,16);}
+    $('meteoSub').textContent='Open-Meteo · MAJ '+hhmm(new Date());
+    alerts();
+  }).catch(function(){$('meteoSub').textContent='météo indisponible';});
+}
+function baro(pts){
+  if(pts.length<2)return;
+  var last=pts[pts.length-1],p3=pts.filter(function(p){return p.t>=last.t-3*3600000;})[0]||pts[0];
+  var d3=last.p-p3.p;
+  $('pNow').textContent=Math.round(last.p);
+  $('pChg').textContent=(d3>=0?'+':'')+d3.toFixed(1)+' hPa en 3 h';
+  var tr=$('pTrend');
+  if(d3<=-3){tr.textContent='⚠ Chute rapide';tr.className='trend t-fast';}
+  else if(d3<=-1){tr.textContent='↘ En baisse';tr.className='trend t-fall';}
+  else if(d3>=1){tr.textContent='↗ En hausse';tr.className='trend t-rise';}
+  else{tr.textContent='→ Stable';tr.className='trend t-stable';}
+  baroFall=d3<=-3?d3:null;
+  var cv=$('baroCv'),dpr=window.devicePixelRatio||1,W=cv.clientWidth||400,H=90;cv.width=W*dpr;cv.height=H*dpr;var c=cv.getContext('2d');c.scale(dpr,dpr);
+  var mn=Math.min.apply(null,pts.map(function(p){return p.p;}))-1,mx=Math.max.apply(null,pts.map(function(p){return p.p;}))+1,t0=pts[0].t,t1=last.t;
+  function X(t){return 4+(W-8)*(t-t0)/(t1-t0||1);}function Y(p){return H-16-(p-mn)/(mx-mn)*(H-24);}
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(217,171,58,.3)');g.addColorStop(1,'rgba(217,171,58,0)');
+  c.beginPath();c.moveTo(X(pts[0].t),Y(pts[0].p));pts.forEach(function(p){c.lineTo(X(p.t),Y(p.p));});c.lineTo(X(t1),H-16);c.lineTo(X(t0),H-16);c.closePath();c.fillStyle=g;c.fill();
+  c.beginPath();pts.forEach(function(p,i){i?c.lineTo(X(p.t),Y(p.p)):c.moveTo(X(p.t),Y(p.p));});c.strokeStyle='#f0c75e';c.lineWidth=2;c.stroke();
+  c.fillStyle='#7f97b4';c.font='11px Barlow';c.textAlign='center';pts.forEach(function(p,i){if(i%3===0)c.fillText(new Date(p.t).getHours()+'h',X(p.t),H-2);});
+}
+function loadMarine(){
+  if(LAT==null)return;
+  var offs=[[0,0],[-.04,0],[0,.04],[.04,0],[0,-.04],[-.08,0]],k=0;
+  (function tryNext(){
+    if(k>=offs.length){$('seaSub').textContent='pas de donnée mer ici';return;}
+    var la=(LAT+offs[k][0]).toFixed(3),lo=(LON+offs[k][1]).toFixed(3);k++;
+    fetch('https://marine-api.open-meteo.com/v1/marine?latitude='+la+'&longitude='+lo+'&current=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_direction,swell_wave_period,sea_surface_temperature&hourly=wave_height&forecast_hours=24&timezone=auto')
+    .then(function(r){return r.json();}).then(function(j){
+      var c=j.current||{};if(c.wave_height==null&&c.sea_surface_temperature==null)return tryNext();
+      function s(id,v,dec){$(id).textContent=v==null?'—':(+v).toFixed(dec);}
+      s('sWh',c.wave_height,1);$('sWd').textContent=c.wave_direction!=null?'m · de '+card(c.wave_direction):'m';
+      s('sWp',c.wave_period,0);s('sT',c.sea_surface_temperature,1);if(c.sea_surface_temperature!=null)$('sT').textContent+='°';
+      s('sSh',c.swell_wave_height,1);$('sSd').textContent=c.swell_wave_direction!=null?'m · de '+card(c.swell_wave_direction):'m';
+      s('sSp',c.swell_wave_period,0);
+      var hh=(j.hourly&&j.hourly.wave_height)||[],mx=-1,mi=0;hh.forEach(function(v,i){if(v!=null&&v>mx){mx=v;mi=i;}});
+      if(mx>=0){$('sMax').textContent=mx.toFixed(1);$('sMaxT').textContent='m · vers '+j.hourly.time[mi].slice(11,13)+' h';}
+      $('seaSub').textContent='Open-Meteo Marine · MAJ '+hhmm(new Date());
+    }).catch(tryNext);
+  })();
 }
 
-function getGPSFromVRM(token,site){
-  fetch(CFG.VRM_PROXY+'/installations/'+site+'/diagnostics?count=500',{headers:{'x-authorization':'Token '+token}})
-  .then(function(r){return r.json();})
-  .then(function(d){
-    var recs=d.records||[],latR=null,lngR=null,sogR=null,cogR=null;
-    for(var i=0;i<recs.length;i++){var desc=(recs[i].description||'').toLowerCase();if(desc==='latitude')latR=recs[i];if(desc==='longitude')lngR=recs[i];if(desc==='speed over ground')sogR=recs[i];if(desc==='course over ground')cogR=recs[i];}
-    var lat=latR?parseFloat(latR.rawValue):0,lng=lngR?parseFloat(lngR.rawValue):0;
-    if(lat&&lng&&gpsSource!=='sk')updateGPS(lat,lng,sogR?sogR.rawValue:null,cogR?cogR.rawValue:null,'vrm');
-    else if(gpsSource==='none')tryBrowserGPS();
-  }).catch(function(){if(gpsSource==='none')tryBrowserGPS();});
-}
-function tryBrowserGPS(){// GPS téléphone désactivé — bateau uniquement
-  if(gpsSource==='sk'||gpsSource==='vrm')return;
-  useFallback();return;// Toujours fallback Bonifacio
-  // GPS navigateur désactivé
-}
-function useFallback(){
-  if(gpsSource==='sk'||gpsSource==='vrm')return;
-  updateGPS(41.3873,9.1599,null,null,'default');
-  document.getElementById('geoS').textContent='⚓ Bonifacio (défaut)';
-  document.getElementById('geoS').style.color='var(--muted)';
+/* ═════ ÉPHÉMÉRIDES (lune) ═════ */
+function astro(){
+  var now=new Date();$('today').textContent=now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  var JD=now.getTime()/86400000+2440587.5,age=((JD-2451550.1)%29.53058867+29.53058867)%29.53058867;
+  var ill=Math.round(50*(1-Math.cos(2*Math.PI*age/29.53))),i=Math.round(age/29.53*8)%8;
+  $('moonI').textContent=['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'][i];
+  $('moonN').textContent=['Nouvelle lune','Premier croissant','Premier quartier','Gibbeuse croissante','Pleine lune','Gibbeuse décroissante','Dernier quartier','Dernier croissant'][i];
+  $('moonP').textContent=ill+' %';$('moonA').textContent=Math.round(age)+' j depuis NL';
+  setTimeout(function(){var r=$('sunR').textContent,s=$('sunS').textContent;if(r.indexOf(':')>0&&s.indexOf(':')>0){var a=r.split(':'),b=s.split(':'),m=(+b[0]*60+ +b[1])-(+a[0]*60+ +a[1]);$('dayL').textContent=Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');var g=(+b[0]*60+ +b[1])-60;$('golden').textContent='golden hour '+Math.floor(g/60)+':'+String(g%60).padStart(2,'0');}},2500);
 }
 
-/* ════ CARTE ════ */
-function initBoatMap(){
-  if(!LAT||BMAP)return;
-  BMAP=L.map('boatMap',{center:[LAT,LON],zoom:16});
-
-  // Couche satellite Esri (gratuite, haute résolution)
-  var satellite = L.tileLayer(
-    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    {attribution:'© Esri Imagery',maxZoom:19}
-  );
-
-  // Couche labels par-dessus le satellite
-  var labels = L.tileLayer(
-    'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-    {attribution:'',maxZoom:19,zIndex:10,opacity:.8}
-  );
-
-  // Couche sombre alternative
-  var dark = L.tileLayer(
-    'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    {attribution:'© CARTO',maxZoom:18}
-  );
-
-  satellite.addTo(BMAP);
-  labels.addTo(BMAP);
-
-  // Sélecteur de couche
-  L.control.layers({
-    '🛰 Satellite': satellite,
-    '🌑 Nuit': dark
-  },{
-    '🏷 Labels': labels
-  },{position:'topright'}).addTo(BMAP);
+/* ═════ WINDY ═════ */
+function loadWindy(o,p){
+  if(LAT==null)return;
+  $('windy').innerHTML='<iframe loading="lazy" allowfullscreen src="https://embed.windy.com/embed2.html?lat='+LAT.toFixed(3)+'&lon='+LON.toFixed(3)+'&detailLat='+LAT.toFixed(3)+'&detailLon='+LON.toFixed(3)+'&zoom=9&level=surface&overlay='+o+'&product='+p+'&menu=&message=true&marker=true&calendar=now&pressure=true&type=map&location=coordinates&detail=&metricWind=kt&metricTemp=%C2%B0C&radarRange=-1"></iframe>';
 }
-function updateBoatMap(lat,lon){
-  if(!BMAP){initBoatMap();if(!BMAP)return;}
-  if(bMarker)BMAP.removeLayer(bMarker);
-  var color=gpsSource==='sk'?'#00e5ff':gpsSource==='vrm'?'#ffbe33':'#5a85a8';
-  // Marqueur plus visible sur satellite : cercle blanc + couleur intérieure
-  var icon=L.divIcon({
-    html:'<div style="width:18px;height:18px;background:'+color+';border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.5),0 0 16px '+color+'"></div>',
-    className:'',iconSize:[18,18],iconAnchor:[9,9]
-  });
-  bMarker=L.marker([lat,lon],{icon:icon})
-    .bindTooltip('⚓ Marannah',{
-      permanent:false,
-      className:'leaflet-tooltip-dark',
-      direction:'top',offset:[0,-12]
-    })
-    .addTo(BMAP);
-  if(!anchorLat)BMAP.setView([lat,lon],BMAP.getZoom()||16);
+document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on');});b.classList.add('on');loadWindy(b.dataset.o,b.dataset.p);};});
+
+/* ═════ ALERTES ═════ */
+function alerts(){
+  var a=[];
+  if(collActive)a.push(['red','🚢','Risque de collision AIS'+(collActive.dist!=null?' · navire à '+collActive.dist+' m':'')]);
+  if(anchor&&LAT!=null){var d=Math.round(hav(anchor.lat,anchor.lon,LAT,LON));if(d>anchor.r)a.push(['red','⚓','Dérive au mouillage : '+d+' m de l\'ancre (rayon '+anchor.r+' m)']);}
+  if(lastBoat&&(Date.now()-lastBoat)/60000>CFG.BOAT_STALE_MIN)a.push(['orange','📡','Bord muet depuis '+Math.round((Date.now()-lastBoat)/60000)+' min (4G, Pi ou alimentation ?)']);
+  if(vrm.soc!=null&&vrm.soc<TH.soc)a.push([vrm.soc<TH.soc-10?'red':'orange','🔋','Batterie basse : '+Math.round(vrm.soc)+' %']);
+  if(windBoat!=null&&windBoat>=TH.wind)a.push(['orange','💨','Vent fort à bord : '+windBoat.toFixed(0)+' nds']);
+  if(fcGust&&fcGust.g>=TH.wind+5)a.push(['orange','🌬','Rafales prévues jusqu\'à '+fcGust.g+' nds vers '+fcGust.t]);
+  if(baroFall!=null)a.push(['orange','📉','Baromètre en chute rapide ('+baroFall.toFixed(1)+' hPa/3 h)']);
+  $('alerts').innerHTML=a.length?a.map(function(x){return '<div class="alert '+x[0]+'"><span class="ic">'+x[1]+'</span><span>'+x[2]+'</span></div>';}).join(''):(lastBoat?'<div class="alert ok"><span class="ic">✅</span><span>Tout est calme à bord.</span></div>':'');
 }
 
-/* ════ COMMANDES SIGNÉES (clé de bord, vérifiée par Node-RED) ════ */
+/* ═════ COMMANDES SIGNÉES ═════ */
 if(location.hash==='#nouvelle-cle')localStorage.removeItem('vf_cmd_key');
 function vfKey(){var k=localStorage.getItem('vf_cmd_key');if(!k){k=(prompt('Clé de commande Marannah (une seule fois sur cet appareil) :')||'').trim();if(k)localStorage.setItem('vf_cmd_key',k);}return k;}
-async function vfSignedPublish(topic,obj){
-var k=vfKey();if(!k||!mqttClient)return false;
-obj.ts=Date.now();var b=JSON.stringify(obj),enc=new TextEncoder();
-var ck=await crypto.subtle.importKey('raw',enc.encode(k),{name:'HMAC',hash:'SHA-256'},false,['sign']);
-var sig=new Uint8Array(await crypto.subtle.sign('HMAC',ck,enc.encode(topic+'\n'+b)));
-var s=Array.from(sig).map(function(x){return x.toString(16).padStart(2,'0');}).join('');
-mqttClient.publish(topic,JSON.stringify({b:b,s:s}));return true;}
-
-/* ════ MOUILLAGE ════ */
-function dropAnchor(){
-  if(!LAT)return;
-  var r=parseInt(document.getElementById('anchorRadius').value)||50;
-  activateAnchorUI(LAT,LON,r);
-  // Envoyer commande à Node-RED via MQTT
-  if(mqttClient){
-    vfSignedPublish('voilesfilantes/ancre/cmd',
-      ({cmd:'mouiller',lat:LAT,lon:LON,radius:r}));
-  }
+async function signedPublish(topic,obj){
+  var k=vfKey();if(!k||!mqttClient||!mqttClient.connected)return false;
+  obj.ts=Date.now();var b=JSON.stringify(obj),enc=new TextEncoder();
+  var ck=await crypto.subtle.importKey('raw',enc.encode(k),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  var sig=new Uint8Array(await crypto.subtle.sign('HMAC',ck,enc.encode(topic+'\n'+b)));
+  mqttClient.publish(topic,JSON.stringify({b:b,s:Array.from(sig).map(function(x){return x.toString(16).padStart(2,'0');}).join('')}));return true;
 }
 
-function clearAnchor(){
-  deactivateAnchorUI();
-  // Envoyer commande lever à Node-RED via MQTT
-  if(mqttClient){
-    vfSignedPublish('voilesfilantes/ancre/cmd',
-      ({cmd:'lever'}));
-  }
-}
+/* ═════ RÉGLAGES ═════ */
+function saveTh(){TH.soc=+$('thSoc').value||35;TH.wind=+$('thWind').value||25;localStorage.setItem('vf_th_soc',TH.soc);localStorage.setItem('vf_th_wind',TH.wind);renderVrm&&vrm.ts&&renderVrm();alerts();}
 
-// Activer l'affichage — appelé depuis bouton OU depuis MQTT Node-RED
-function activateAnchorUI(lat,lon,r){
-  anchorLat=parseFloat(lat);anchorLon=parseFloat(lon);
-  document.getElementById('btnAnchor').style.display='none';
-  document.getElementById('btnClearAnchor').style.display='inline-block';
-  document.getElementById('anchorRadius').value=r;
-  if(anchorCircle&&BMAP)BMAP.removeLayer(anchorCircle);
-  if(BMAP){
-    anchorCircle=L.circle([anchorLat,anchorLon],{
-      radius:r,
-      color:'#ffbe33',
-      fillColor:'#ffbe33',
-      fillOpacity:.12,
-      weight:2.5,
-      dashArray:'8 5',
-      opacity:.9
-    }).addTo(BMAP);
-    // Marqueur ancre au centre
-    var anchorIcon=L.divIcon({
-      html:'<div style="font-size:20px;filter:drop-shadow(0 0 4px rgba(0,0,0,.8))">⚓</div>',
-      className:'',iconSize:[24,24],iconAnchor:[12,12]
-    });
-    L.marker([anchorLat,anchorLon],{icon:anchorIcon,zIndexOffset:-100}).addTo(BMAP);
-    BMAP.setView([anchorLat,anchorLon],17);
-  }
-  T('anchorDist','⚓ Ancre mouillée · rayon '+r+'m');
-}
+/* ═════ OUTILS ═════ */
+function $(id){return document.getElementById(id);}
+function pill(w,s,t){$(w+'Dot').className='dot '+s;$(w+'Txt').textContent=t;}
+function hhmm(d){return d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
+function beaufort(k){var b=[1,4,7,11,17,22,28,34,41,48,56,64];for(var i=0;i<b.length;i++)if(k<b[i])return i;return 12;}
+function wcol(k){return k<12?'c-green':k<17?'c-lime':k<22?'c-yellow':k<28?'c-orange':'c-red';}
+function card(d){return['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'][Math.round((((d%360)+360)%360)/22.5)%16];}
+function fmtLat(v){var a=Math.abs(v),d=Math.floor(a);return d+'° '+((a-d)*60).toFixed(3)+'′ '+(v>=0?'N':'S');}
+function fmtLon(v){var a=Math.abs(v),d=Math.floor(a);return String(d).padStart(3,'0')+'° '+((a-d)*60).toFixed(3)+'′ '+(v>=0?'E':'O');}
+function hav(a,b,c,d){var R=6371000,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+function wxIc(c,day){if(c==null)return'—';if(c===0)return day===0?'🌙':'☀️';if(c<=2)return day===0?'☁️':'🌤';if(c===3)return'☁️';if(c<=48)return'🌫';if(c<=57)return'🌦';if(c<=67)return'🌧';if(c<=77)return'🌨';if(c<=82)return'🌦';if(c<=86)return'🌨';return'⛈';}
+function wxTxt(c){if(c===0)return'dégagé';if(c<=2)return'peu nuageux';if(c===3)return'couvert';if(c<=48)return'brouillard';if(c<=57)return'bruine';if(c<=67)return'pluie';if(c<=77)return'neige';if(c<=82)return'averses';if(c<=86)return'averses neige';return'orage';}
 
-// Désactiver l'affichage
-function deactivateAnchorUI(){
-  anchorLat=null;anchorLon=null;
-  document.getElementById('btnAnchor').style.display='inline-block';
-  document.getElementById('btnClearAnchor').style.display='none';
-  if(anchorCircle&&BMAP){BMAP.removeLayer(anchorCircle);anchorCircle=null;}
-  T('anchorDist','—');
-  document.getElementById('anchorAlert').style.display='none';
-}
-
-/* ════ BUZZER — commandes via MQTT → Node-RED ════ */
-function testBuzzer(){
-  if(!mqttClient){T('buzzerStatus','⚠ MQTT non connecté');return;}
-  vfSignedPublish('voilesfilantes/ancre/buzzer', ({cmd:'test'}));
-  T('buzzerStatus','Test envoyé…');
-  setTimeout(function(){T('buzzerStatus','—');},3000);
-}
-
-function stopBuzzer(){
-  if(!mqttClient){T('buzzerStatus','⚠ MQTT non connecté');return;}
-  vfSignedPublish('voilesfilantes/ancre/buzzer', ({cmd:'stop'}));
-  T('buzzerStatus','Stop envoyé');
-  setTimeout(function(){T('buzzerStatus','—');},3000);
-}
-var anchorAlarmActive = false;
-function checkAnchor(lat,lon){
-  if(!anchorLat)return;
-  var r=parseInt(document.getElementById('anchorRadius').value)||50;
-  var d=haversineM(anchorLat,anchorLon,lat,lon);
-  T('anchorDist','📍 Distance ancre : '+Math.round(d)+'m / '+r+'m');
-  var a=document.getElementById('anchorAlert');
-  if(d>r){
-    a.style.display='block';
-    a.textContent='⚓ ALERTE MOUILLAGE — Bateau à '+Math.round(d)+'m de l\'ancre ! (rayon '+r+'m)';
-    // Notifier Node-RED si l'alarme n'était pas déjà active
-    if(!anchorAlarmActive && mqttClient){
-      anchorAlarmActive=true;
-      vfSignedPublish('voilesfilantes/ancre/buzzer',
-        ({cmd:'alarme', dist:Math.round(d), radius:r}));
-    }
-  } else {
-    a.style.display='none';
-    if(anchorAlarmActive && mqttClient){
-      anchorAlarmActive=false;
-      vfSignedPublish('voilesfilantes/ancre/buzzer',
-        ({cmd:'stop'}));
-    }
-  }
-}
-function haversineM(la1,lo1,la2,lo2){var R=6371000,dL=(la2-la1)*Math.PI/180,dO=(lo2-lo1)*Math.PI/180;var a=Math.sin(dL/2)**2+Math.cos(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.sin(dO/2)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
-
-/* ════ VRM ════ */
-function connectVRM(){
-  var token=document.getElementById('vrmToken').value.trim();
-  var site=document.getElementById('vrmSite').value.trim()||'821412';
-  if(!token){showVrmMsg('err','⚠ Coller le Personal Access Token VRM');return;}
-  localStorage.setItem('vrm_token',token);localStorage.setItem('vrm_site',site);
-  showVrmMsg('info','🔄 Connexion…');
-  fetchVRM();
-  if(vrmTimer)clearInterval(vrmTimer);vrmTimer=setInterval(fetchVRM,60000);
-}
-function showVrmSetup(){
-  document.getElementById('vrmSetup').classList.remove('hidden');
-  document.getElementById('vrmConnected').classList.add('hidden');
-}
-function clearVRM(){
-  localStorage.removeItem('vrm_token');localStorage.removeItem('vrm_site');
-  document.getElementById('vrmToken').value='';
-  showVrmSetup();
-  document.getElementById('vrmMsg').classList.add('hidden');
-  if(vrmTimer)clearInterval(vrmTimer);
-}
-function showVrmMsg(type,msg){
-  var el=document.getElementById('vrmMsg');
-  el.className=type==='err'?'err-box':type==='ok'?'ok-box':'info-box';
-  el.textContent=msg;el.classList.remove('hidden');
-}
-function setVdot(s){var d=document.getElementById('vdot');d.className='bdot'+(s==='gold'?' gold':s==='live'?' live':s==='err'?' err':s==='warn'?' warn':'');}
-
-function fetchVRM(){
-  var token=localStorage.getItem('vrm_token')||CFG.VRM_TOKEN;
-  var site=localStorage.getItem('vrm_site')||CFG.VRM_SITE;
-  if(!token||token.length<5)return;
-  setVdot('warn');T('vAge','…');
-  fetch(CFG.VRM_PROXY+'/installations/'+site+'/diagnostics?count=500',{headers:{'x-authorization':'Token '+token}})
-  .then(function(r){if(r.status===401)throw new Error('Token invalide');if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-  .then(function(json){
-    var diag=json.records||[];
-    if(!diag.length){return;}
-    function find(){
-      var kws=Array.prototype.slice.call(arguments);
-      for(var k=0;k<kws.length;k++){var kw=kws[k].toLowerCase();
-        for(var i=0;i<diag.length;i++){if((diag[i].description||'').toLowerCase()===kw&&diag[i].rawValue!=null)return diag[i];}
-        for(var i=0;i<diag.length;i++){if((diag[i].description||'').toLowerCase().indexOf(kw)!==-1&&diag[i].rawValue!=null)return diag[i];}
-      }return null;
-    }
-
-    // Basculer vers la vue "connecté" (masquer le formulaire)
-    document.getElementById('vrmSetup').classList.add('hidden');
-    document.getElementById('vrmConnected').classList.remove('hidden');
-    setVdot('gold');T('vStatusTxt','Cerbo GX · en ligne');
-    T('vAge','MAJ '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));
-
-    var soc=find('Battery SOC','State of charge','VE.Bus hidden SOC');
-    if(soc){var sv=Math.round(parseFloat(soc.rawValue));T('vv-bat',sv);document.getElementById('vv-bat').style.color=sv>60?'var(--green)':sv>25?'var(--yellow)':'var(--red)';document.getElementById('vc-bat').classList.add('live');}
-    var volt=find('Voltage');if(volt){T('vv-bv',parseFloat(volt.rawValue).toFixed(2));document.getElementById('vc-bv').classList.add('live');}
-    var pv=find('PV - DC-coupled','PV power','Battery watts');if(pv){T('vv-pv',Math.round(parseFloat(pv.rawValue)));document.getElementById('vc-pv').classList.add('live');}
-    var acOut=find('Output power 1');if(acOut){T('vv-ac',Math.round(parseFloat(acOut.rawValue)));document.getElementById('vc-ac').classList.add('live');}
-
-    // Flux batterie — positif = décharge, négatif = charge
-    var batP=find('Battery Power');
-    if(batP){
-      var watts=parseFloat(batP.rawValue);
-      var absW=Math.round(Math.abs(watts));
-      T('vv-dc',absW);
-      var el=document.getElementById('vv-dc');
-      var dirEl=document.getElementById('vv-dc-dir');
-      if(watts>10){
-        el.className='vc-vl bat-discharge';
-        dirEl.textContent='W ↑ décharge';
-        dirEl.style.color='var(--orange)';
-      } else if(watts<-10){
-        el.className='vc-vl bat-charge';
-        dirEl.textContent='W ↓ charge';
-        dirEl.style.color='var(--green)';
-      } else {
-        el.className='vc-vl';
-        dirEl.textContent='W équilibre';
-        dirEl.style.color='var(--muted)';
-      }
-      document.getElementById('vc-dc').classList.add('live');
-    }
-
-    if(gpsSource!=='sk'){
-      var latR=find('Latitude'),lngR=find('Longitude');
-      if(latR&&lngR){var la=parseFloat(latR.rawValue),lo=parseFloat(lngR.rawValue);if(la&&lo)updateGPS(la,lo,null,null,'vrm');}
-    }
-  })
-  .catch(function(err){
-    setVdot('err');T('vAge','Erreur');
-    showVrmMsg('err','⚠ '+err.message);
-    // Ré-afficher le formulaire si erreur
-    document.getElementById('vrmSetup').classList.remove('hidden');
-    document.getElementById('vrmConnected').classList.add('hidden');
-  });
-}
-
-/* ════ MQTT ════ */
-function loadMQTTThen(cb){
-  if(mqttLoaded&&window.mqtt){cb();return;}
-  var sc=document.createElement('script');sc.src='https://unpkg.com/mqtt@5.3.4/dist/mqtt.min.js';
-  sc.onload=function(){mqttLoaded=true;cb();};sc.onerror=function(){setMdot('err');T('mStatusTxt','⚠ mqtt.js indisponible');};
-  document.head.appendChild(sc);
-}
-function connectMQTT(){
-  var topic=document.getElementById('mqttTopic').value.trim()||CFG.MQTT_TOPIC;
-  var host=document.getElementById('mqttHost').value.trim()||CFG.MQTT_HOST;
-  localStorage.setItem('mqtt_topic',topic);localStorage.setItem('mqtt_host',host);
-  setMdot('warn');T('mStatusTxt','Chargement…');
-  loadMQTTThen(function(){doConnect(topic,host);});
-}
-function doConnect(topic,host){
-  if(mqttClient){mqttClient.end(true);mqttClient=null;}
-  setMdot('warn');T('mStatusTxt','Connexion…');
-  try{mqttClient=window.mqtt.connect('wss://'+host+':8884/mqtt',{clientId:'marannah_'+Math.random().toString(16).slice(2,8),clean:true,connectTimeout:12000,reconnectPeriod:8000,keepalive:60});}
-  catch(e){setMdot('err');T('mStatusTxt','⚠ '+e.message);return;}
-
-  mqttClient.on('connect',function(){
-    setMdot('live');T('mStatusTxt','Connecté · '+host);
-    mqttClient.subscribe(topic);
-    mqttClient.subscribe(topic+'/direction');
-    mqttClient.subscribe(topic+'/tws');
-    mqttClient.subscribe(topic+'/#');
-    mqttClient.subscribe('voilesfilantes/gps');
-    mqttClient.subscribe('voilesfilantes/vent/max'); // Max depuis Node-RED
-    mqttClient.subscribe('voilesfilantes/ancre/status'); // Statut mouillage depuis Node-RED
-  });
-
-  mqttClient.on('message',function(t,msg){
-    var str=msg.toString(),d=null;
-    var now=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-    try{d=JSON.parse(str);}catch(e){}
-    if(!d)return;
-
-    // GPS Signal K
-    if(d.lat!==undefined&&d.lon!==undefined){
-      updateGPS(d.lat,d.lon,d.sog||null,d.cog||null,'sk');
-      if(d.sog!=null)T('gpsSog',parseFloat(d.sog).toFixed(1));
-      if(d.cog!=null)T('gpsCog',Math.round(d.cog));
-    }
-
-    // Vent apparent
-    if(d.aws!==undefined){
-      mqttWS=parseFloat(d.aws);var bf=beaufort(mqttWS);
-      T('mqttWS',mqttWS.toFixed(1));document.getElementById('mqttWS').className='wv-big bf-'+bf;
-      T('mqttBF','BF '+bf);T('mqttAge',now);
-      if(mqttAWD!==null)drawC('compassMQTT',mqttAWD,mqttWS,180);
-    }
-    if(d.awd!==undefined){mqttAWD=Math.round(parseFloat(d.awd));T('mqttDir',card(mqttAWD));T('mqttDirD',mqttAWD+'°');T('mqttAge',now);if(mqttWS!==null)drawC('compassMQTT',mqttAWD,mqttWS,180);}
-    if(d.tws!==undefined)T('mqttTWS',parseFloat(d.tws).toFixed(1));
-    if(d.dep!==undefined&&d.dep!==null)T('mqttDepth',parseFloat(d.dep).toFixed(1));
-
-    // MAX VENT depuis Node-RED (topic voilesfilantes/vent/max)
-    if(d.max!==undefined){
-      T('windMax24',parseFloat(d.max).toFixed(1));
-      if(d.time) T('windMaxTime','à '+d.time);
-    }
-
-    // STATUT MOUILLAGE depuis Node-RED → synchronise l'affichage
-    if(t==='voilesfilantes/ancre/status'){
-      if(d.active && d.lat && d.lon){
-        activateAnchorUI(d.lat, d.lon, d.radius||50);
-      } else if(d.active===false){
-        deactivateAnchorUI();
-      }
-    }
-  });
-
-  mqttClient.on('error',function(e){setMdot('err');T('mStatusTxt','⚠ '+e.message.slice(0,40));});
-  mqttClient.on('reconnect',function(){setMdot('warn');T('mStatusTxt','Reconnexion…');});
-  mqttClient.on('close',function(){setMdot('err');T('mStatusTxt','Déconnecté — RPi allumé ?');if(gpsSource==='sk')gpsSource='none';});
-}
-function disconnectMQTT(){if(mqttClient){mqttClient.end(true);mqttClient=null;}setMdot('');T('mStatusTxt','Déconnecté');}
-function setMdot(s){var d=document.getElementById('mdot');d.className='bdot'+(s==='live'?' live':s==='err'?' err':s==='warn'?' warn':'');}
-
-/* ════ MÉTÉO ════ */
-function loadMeteo(){
-  if(!LAT)return;
-  document.getElementById('meteoDot').className='bdot warn';T('meteoStatus','Chargement…');
-  fetch('https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON
-    +'&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,wind_gusts_10m,surface_pressure,cloud_cover,visibility,uv_index'
-    +'&wind_speed_unit=kn&timezone=auto')
-  .then(function(r){return r.json();})
-  .then(function(j){
-    var c=j.current,ws=Math.round(c.wind_speed_10m),wd=c.wind_direction_10m,wg=Math.round(c.wind_gusts_10m),bf=beaufort(ws);
-    T('windSpeed',ws);document.getElementById('windSpeed').className='wv2 bf-'+bf;
-    T('windGust',wg);T('windDir',card(wd));T('bfBadge','BF '+bf);
-    T('temp',Math.round(c.temperature_2m));T('feels','Ressenti '+Math.round(c.apparent_temperature)+'°C');
-    T('hum',Math.round(c.relative_humidity_2m));
-    var p=Math.round(c.surface_pressure);T('pres',p);
-    document.getElementById('pbar').style.width=Math.min(100,Math.max(0,((p-960)/80)*100))+'%';
-    T('cloud',Math.round(c.cloud_cover));
-    var vis=c.visibility;T('vis',vis>=1000?(vis/1000).toFixed(1):Math.round(vis));T('visU',vis>=1000?'km':'m');
-    T('uv',Math.round(c.uv_index||0));
-    drawC('compassModel',wd,ws,160);
-    document.getElementById('meteoDot').className='bdot live';
-    T('meteoStatus','OK · MAJ '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));
-  }).catch(function(e){document.getElementById('meteoDot').className='bdot err';T('meteoStatus','⚠ '+e.message);});
-
-  // Tendance barométrique — 6h d'historique + 1h future
-  fetch('https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON
-    +'&hourly=surface_pressure&timezone=auto&past_hours=6&forecast_hours=1')
-  .then(function(r){return r.json();})
-  .then(function(j){renderBaro(j.hourly);})
-  .catch(function(){});
-}
-
-/* ════ TENDANCE BAROMÉTRIQUE ════ */
-function renderBaro(hourly){
-  if(!hourly||!hourly.time)return;
-  var times=hourly.time, pvals=hourly.surface_pressure;
-  // Filtrer les valeurs nulles
-  var pts=[];
-  for(var i=0;i<times.length;i++){
-    if(pvals[i]!=null) pts.push({t:new Date(times[i]),p:pvals[i]});
-  }
-  if(pts.length<2)return;
-
-  var last=pts[pts.length-1].p;
-  var first=pts[0].p;
-  var diff=last-first; // variation sur 6h
-  var rate=diff/pts.length; // hPa/h approximatif
-
-  T('baroNow',Math.round(last));
-  T('baroMin',Math.round(Math.min.apply(null,pts.map(function(p){return p.p;}))));
-  T('baroMax',Math.round(Math.max.apply(null,pts.map(function(p){return p.p;}))));
-  T('baroRate',(rate>0?'+':'')+rate.toFixed(1)+' hPa/h');
-  T('baroChange',(diff>0?'↑ +':diff<0?'↓ ':'')+Math.abs(diff).toFixed(1)+' hPa en 6h');
-
-  // Tendance
-  var trendEl=document.getElementById('baroTrend');
-  if(Math.abs(rate)<0.5){
-    trendEl.textContent='⟷ Stable';trendEl.className='baro-trend baro-stable';
-  } else if(rate>0){
-    trendEl.textContent='↑ Hausse';trendEl.className='baro-trend baro-rise';
-  } else if(rate>-1){
-    trendEl.textContent='↓ Baisse';trendEl.className='baro-trend baro-fall';
-  } else {
-    trendEl.textContent='⚠ Baisse rapide';trendEl.className='baro-trend baro-fall-fast';
-  }
-
-  // Dessin du graphe canvas
-  var cv=document.getElementById('baroChart');
-  if(!cv)return;
-  var dpr=window.devicePixelRatio||1;
-  cv.width=cv.offsetWidth*dpr||600; cv.height=80*dpr;
-  cv.style.width='100%'; cv.style.height='80px';
-  var ctx=cv.getContext('2d');
-  ctx.scale(dpr,dpr);
-  var W=cv.offsetWidth||600, H=80;
-  ctx.clearRect(0,0,W,H);
-
-  var pmin=Math.min.apply(null,pts.map(function(p){return p.p;}))-2;
-  var pmax=Math.max.apply(null,pts.map(function(p){return p.p;}))+2;
-  var prange=pmax-pmin||1;
-
-  function px(i){return i*(W-1)/(pts.length-1);}
-  function py(p){return H-4-((p-pmin)/prange)*(H-8);}
-
-  // Zone sous la courbe
-  var grad=ctx.createLinearGradient(0,0,0,H);
-  grad.addColorStop(0,'rgba(77,184,255,.25)');
-  grad.addColorStop(1,'rgba(77,184,255,.01)');
-  ctx.beginPath();ctx.moveTo(px(0),py(pts[0].p));
-  for(var i=1;i<pts.length;i++) ctx.lineTo(px(i),py(pts[i].p));
-  ctx.lineTo(px(pts.length-1),H);ctx.lineTo(0,H);ctx.closePath();
-  ctx.fillStyle=grad;ctx.fill();
-
-  // Ligne principale
-  ctx.beginPath();ctx.moveTo(px(0),py(pts[0].p));
-  for(var i=1;i<pts.length;i++) ctx.lineTo(px(i),py(pts[i].p));
-  var lineColor=Math.abs(rate)<0.5?'#00ff99':rate>0?'#00e5ff':rate>-1?'#ffe033':'#ff3b60';
-  ctx.strokeStyle=lineColor;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
-
-  // Labels heures
-  ctx.font='9px "Share Tech Mono",monospace';ctx.fillStyle='#5a85a8';ctx.textAlign='center';
-  pts.forEach(function(p,i){
-    if(i%2===0){
-      ctx.fillText(p.t.getHours().toString().padStart(2,'0')+'h',px(i),H-1);
-    }
-  });
-
-  // Ligne actuelle (dernière valeur)
-  var curX=px(pts.length-1);
-  ctx.beginPath();ctx.moveTo(curX,0);ctx.lineTo(curX,H-12);
-  ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.stroke();
-  ctx.setLineDash([]);
-}
-
-/* ════ SOLEIL & LUNE ════ */
-// Calculs astronomiques purs — pas d'API
-
-function initAstro(){
-  calcAstro();
-  startClock();
-  setInterval(calcAstro, 60000); // recalcul chaque minute
-}
-
-function startClock(){
-  function tick(){
-    var now=new Date();
-    T('clockTime', now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
-    T('clockDate', now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
-  }
-  tick(); setInterval(tick, 1000);
-}
-
-function calcAstro(){
-  if(!LAT||!LON) return;
-  var now = new Date();
-  var lat = LAT, lng = LON;
-
-  // Offset timezone local en heures (ex: +2 pour CEST)
-  var tzOff = -now.getTimezoneOffset() / 60;
-
-  // Format heures décimales → HH:MM local
-  function fmt(h){
-    if(h===null||h===undefined||isNaN(h)) return '—';
-    h = ((h % 24) + 24) % 24;
-    var hh = Math.floor(h);
-    var mm = Math.round((h - hh) * 60);
-    if(mm >= 60){ hh++; mm = 0; }
-    return hh.toString().padStart(2,'0')+':'+mm.toString().padStart(2,'0');
-  }
-
-  // ── SOLEIL (algorithme NOAA simplifié) ──
-  var JD = now.getTime()/86400000 + 2440587.5;
-  var n  = JD - 2451545.0;
-
-  // Longitude écliptique moyenne + anomalie
-  var L = ((280.460 + 0.9856474*n) % 360 + 360) % 360;
-  var g = ((357.528 + 0.9856003*n) % 360 + 360) % 360 * Math.PI/180;
-
-  // Longitude écliptique vraie
-  var lam = (L + 1.915*Math.sin(g) + 0.020*Math.sin(2*g)) * Math.PI/180;
-
-  // Obliquité + déclinaison
-  var eps = 23.439 * Math.PI/180;
-  var dec = Math.asin(Math.sin(eps)*Math.sin(lam));
-
-  // Ascension droite
-  var RA  = Math.atan2(Math.cos(eps)*Math.sin(lam), Math.cos(lam)) * 180/Math.PI;
-
-  // Equation du temps (minutes)
-  var EoT = 4*(L - RA);
-  if(EoT >  16) EoT -= 1440;
-  if(EoT < -16) EoT += 1440;
-
-  // Midi solaire en heures UTC
-  var solarNoon_UTC = 12 - lng/15 - EoT/60;
-
-  // Angle horaire au lever (élévation = -0.833°)
-  var cosH = (Math.sin(-0.833*Math.PI/180) - Math.sin(lat*Math.PI/180)*Math.sin(dec)) /
-             (Math.cos(lat*Math.PI/180)*Math.cos(dec));
-  cosH = Math.max(-1, Math.min(1, cosH)); // clamp pour éviter NaN
-  var H = Math.acos(cosH) * 180/Math.PI / 15; // heures
-
-  var rise_utc = solarNoon_UTC - H;
-  var set_utc  = solarNoon_UTC + H;
-
-  // Conversion en heure locale
-  var rise_loc = rise_utc + tzOff;
-  var set_loc  = set_utc  + tzOff;
-
-  T('sunRise', fmt(rise_loc));
-  T('sunSet',  fmt(set_loc));
-
-  // Azimut (formule correcte)
-  var latR = lat * Math.PI/180;
-  var cosAz = (Math.sin(dec) - Math.sin(latR)*Math.sin(-0.833*Math.PI/180)) /
-              (Math.cos(latR)*Math.cos(-0.833*Math.PI/180));
-  cosAz = Math.max(-1, Math.min(1, cosAz));
-  var azDeg = Math.round(Math.acos(cosAz)*180/Math.PI);
-  T('sunRiseAz', 'Az. '+azDeg+'° E');
-  T('sunSetAz',  'Az. '+(360-azDeg)+'° O');
-
-  // Durée du jour
-  var dur = set_loc - rise_loc;
-  if(dur < 0) dur += 24;
-  T('dayLength', Math.floor(dur)+'h'+Math.round((dur%1)*60).toString().padStart(2,'0'));
-
-  // Golden hour (1h après lever, 1h avant coucher)
-  T('goldenMorn', fmt(rise_loc)+' → '+fmt(rise_loc+1));
-  T('goldenEve',  fmt(set_loc-1)+' → '+fmt(set_loc));
-
-  // ── LUNE — phase ──
-  var lunarAge = ((JD - 2451550.1) % 29.53058867 + 29.53058867) % 29.53058867;
-  var illum    = Math.round(50*(1-Math.cos(2*Math.PI*lunarAge/29.53)));
-  var phaseIdx = Math.round(lunarAge/29.53*8) % 8;
-  var phases   = ['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
-  var phaseNames=['Nouvelle lune','Premier croissant','Premier quartier','Gibbeuse croissante',
-                  'Pleine lune','Gibbeuse décroissante','Dernier quartier','Dernier croissant'];
-  T('moonPhaseIc',  phases[phaseIdx]);
-  T('moonPhaseName',phaseNames[phaseIdx]);
-  T('moonIllum',    'Illumination '+illum+'%');
-  T('moonAge',      Math.round(lunarAge)+' j depuis NL');
-
-  // ── LUNE — lever/coucher (approximation) ──
-  var moonLon = ((218.316 + 13.176396*n) % 360 + 360) % 360;
-  var moonM   = ((134.963 + 13.064993*n) % 360 + 360) % 360 * Math.PI/180;
-  var moonF   = ((93.272  + 13.229350*n) % 360 + 360) % 360 * Math.PI/180;
-  var moonLam = (moonLon + 6.289*Math.sin(moonM)) * Math.PI/180;
-  var moonB   = 5.128*Math.sin(moonF) * Math.PI/180;
-  var moonDec = Math.asin(Math.sin(moonB)*Math.cos(moonLam) +
-                Math.cos(moonB)*Math.sin(moonLam)*Math.sin(eps));
-
-  var cosMH = (Math.sin(-0.833*Math.PI/180) - Math.sin(latR)*Math.sin(moonDec)) /
-              (Math.cos(latR)*Math.cos(moonDec));
-  cosMH = Math.max(-1, Math.min(1, cosMH));
-  var MH = Math.acos(cosMH)*180/Math.PI/15;
-  var moonNoon = 12 - lng/15;
-  T('moonRise', fmt(moonNoon - MH + tzOff));
-  T('moonSet',  fmt(moonNoon + MH + tzOff));
-}
-
-/* ════ STORMGLASS ════ */
-function loadStormGlass(force){
-  if(!LAT)return;
-  if(!force){
-    var cached=localStorage.getItem('sg_data'),cachedTime=parseInt(localStorage.getItem('sg_time')||'0');
-    var posKey=LAT.toFixed(2)+'_'+LON.toFixed(2);
-    if(cached&&(Date.now()-cachedTime)/3600000<CFG.SG_CACHE_H&&localStorage.getItem('sg_pos')===posKey){
-      try{renderSG(JSON.parse(cached));return;}catch(e){}
-    }
-  }
-  document.getElementById('sgDot').className='bdot warn';T('sgStatus','Chargement StormGlass…');
-  var now=new Date(),end=new Date(now.getTime()+3600000);
-  fetch('https://api.stormglass.io/v2/weather/point?lat='+LAT+'&lng='+LON
-    +'&params=waveHeight,wavePeriod,waveDirection,swellHeight,swellPeriod,swellDirection,waterTemperature,windSpeed,windDirection'
-    +'&start='+now.toISOString()+'&end='+end.toISOString()+'&source=sg',
-    {headers:{'Authorization':CFG.SG_KEY}})
-  .then(function(r){if(r.status===402)throw new Error('Quota 10 req/jour atteint');if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-  .then(function(data){
-    localStorage.setItem('sg_data',JSON.stringify(data));
-    localStorage.setItem('sg_time',Date.now().toString());
-    localStorage.setItem('sg_pos',LAT.toFixed(2)+'_'+LON.toFixed(2));
-    renderSG(data);
-  }).catch(function(err){
-    document.getElementById('sgDot').className='bdot err';T('sgStatus','⚠ '+err.message);
-    var cached=localStorage.getItem('sg_data');
-    if(cached){try{renderSG(JSON.parse(cached));T('sgStatus','Cache · '+err.message);}catch(e){}}
-  });
-}
-
-function renderSG(data){
-  var h=(data.hours||[])[0];if(!h){T('sgStatus','Aucune donnée');return;}
-  function v(f){if(!h[f])return null;if(typeof h[f]==='object'){if(h[f].sg!=null)return h[f].sg;var k=Object.keys(h[f]);for(var i=0;i<k.length;i++){if(h[f][k[i]]!=null)return h[f][k[i]];}}return h[f];}
-  var wh=v('waveHeight'),wp=v('wavePeriod'),wd=v('waveDirection'),wt=v('waterTemperature');
-  var sh=v('swellHeight'),sp=v('swellPeriod'),sd=v('swellDirection'),ws=v('windSpeed'),wdir=v('windDirection');
-  T('sg-wh',wh!=null?wh.toFixed(1):'—');T('sg-wp',wp!=null?Math.round(wp):'—');
-  T('sg-wd',wd!=null?card(wd):'—');T('sg-wddeg',wd!=null?Math.round(wd)+'°':'—');
-  T('sg-wt',wt!=null?wt.toFixed(1):'—');
-  T('sg-sh',sh!=null?sh.toFixed(1):'—');T('sg-sp',sp!=null?Math.round(sp):'—');
-  T('sg-sd',sd!=null?card(sd):'—');T('sg-sddeg',sd!=null?Math.round(sd)+'°':'—');
-  if(ws!=null){T('sg-ws',(ws*1.94384).toFixed(1));T('sg-wsdir',wdir!=null?card(wdir):'—');}
-  var upd=new Date(h.time).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-  T('sgUpdate',upd);document.getElementById('sgDot').className='bdot live';T('sgStatus','Données en ligne');
-}
-
-/* ════ WINDY ════ */
-function loadWindy(){if(!LAT)return;setWindy('wind','ecmwf','wm-ecmwf');}
-function setWindy(overlay,product,tabId){
-  ['wm-ecmwf','wm-arome','wm-gfs','wm-waves','wm-rain'].forEach(function(id){var el=document.getElementById(id);if(el)el.classList.remove('on');});
-  if(tabId){var el=document.getElementById(tabId);if(el)el.classList.add('on');}
-  if(!LAT)return;
-  document.getElementById('windyBox').innerHTML=
-    '<iframe src="https://embed.windy.com/embed2.html?lat='+LAT+'&lon='+LON
-    +'&zoom=9&level=surface&overlay='+overlay+'&product='+product
-    +'&menu=&message=true&marker=true&calendar=now&pressure=true&type=map'
-    +'&location=coordinates&detail=&metricWind=kt&metricTemp=%C2%B0C&radarRange=-1"'
-    +' allowfullscreen loading="lazy" style="width:100%;height:100%;border:none;display:block"></iframe>';
-}
-
-/* ════ COMPAS ════ */
-function drawC(id,dir,spd,sz){
-  var cv=document.getElementById(id);if(!cv)return;
-  var ctx=cv.getContext('2d'),cx=sz/2,cy=sz/2,R=sz/2-13;
-  ctx.clearRect(0,0,sz,sz);
-  ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.strokeStyle='#1a3d5e';ctx.lineWidth=1.5;ctx.stroke();
-  for(var i=0;i<360;i+=5){var r=(i-90)*Math.PI/180,maj=i%90===0,mid=i%30===0,len=maj?10:mid?6:3;
-    ctx.beginPath();ctx.moveTo(cx+R*Math.cos(r),cy+R*Math.sin(r));ctx.lineTo(cx+(R-len)*Math.cos(r),cy+(R-len)*Math.sin(r));
-    ctx.strokeStyle=maj?'#2a5580':'#112233';ctx.lineWidth=maj?1.5:.8;ctx.stroke();}
-  ctx.font='bold '+(sz>150?11:9)+'px "Barlow Condensed",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  [{l:'N',a:0,c:'#ff3b60'},{l:'E',a:90,c:'#5a85a8'},{l:'S',a:180,c:'#5a85a8'},{l:'O',a:270,c:'#5a85a8'}]
-  .forEach(function(p){var r=(p.a-90)*Math.PI/180;ctx.fillStyle=p.c;ctx.fillText(p.l,cx+(R-16)*Math.cos(r),cy+(R-16)*Math.sin(r));});
-  var bf=beaufort(spd),col=bf>=9?'#ff3b60':bf>=7?'#ff8c42':bf>=5?'#ffe033':'#00e5ff';
-  var AL=R*0.6;ctx.save();ctx.translate(cx,cy);ctx.rotate((dir%360)*Math.PI/180);
-  ctx.shadowColor=col;ctx.shadowBlur=14;
-  ctx.beginPath();ctx.moveTo(0,AL*.42);ctx.lineTo(0,-AL);ctx.strokeStyle=col;ctx.lineWidth=3;ctx.stroke();
-  ctx.beginPath();ctx.moveTo(0,-AL);ctx.lineTo(-9,-AL+16);ctx.lineTo(9,-AL+16);ctx.closePath();ctx.fillStyle=col;ctx.fill();
-  ctx.restore();
-  ctx.beginPath();ctx.arc(cx,cy,5,0,Math.PI*2);ctx.fillStyle='#020a12';ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
-}
-
-/* ════ HELPERS ════ */
-function beaufort(kt){if(kt<1)return 0;if(kt<4)return 1;if(kt<7)return 2;if(kt<11)return 3;if(kt<17)return 4;if(kt<22)return 5;if(kt<28)return 6;if(kt<34)return 7;if(kt<41)return 8;if(kt<48)return 9;if(kt<56)return 10;if(kt<64)return 11;return 12;}
-function card(deg){if(deg==null)return'—';return['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'][Math.round(((deg%360)+360)%360/22.5)%16];}
-function T(id,v){var e=document.getElementById(id);if(e)e.textContent=(v!==null&&v!==undefined)?v:'—';}
+/* ═════ DÉMARRAGE ═════ */
+$('vrmSite').value=vrmCreds().site;$('vrmToken').value=vrmCreds().token;$('thSoc').value=TH.soc;$('thWind').value=TH.wind;
+loadScript('https://unpkg.com/mqtt@5.3.4/dist/mqtt.min.js',connect);
+fetchVrm();setInterval(fetchVrm,60000);
+setInterval(loadMeteo,15*60000);setInterval(loadMarine,60*60000);
+setTimeout(function(){if(LAT==null)setPos(CFG.DEFAULT[0],CFG.DEFAULT[1],'defaut');},6000);
+updAnchor();
 </script>
 </body>
 </html>
